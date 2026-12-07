@@ -1,3 +1,7 @@
+// 데스크톱에서는 페이지 전체가 zoom으로 축소·확대된다(index.html 머리 스크립트).
+// 화면 좌표(innerHeight·getBoundingClientRect·포인터)는 실제 픽셀, CSS 값과 offset*은 디자인 픽셀이므로 이 배율로 서로 바꾼다.
+const pageZoom = () => window.__pageZoom || 1;
+
 const story = document.querySelector(".story");
 
 if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -93,11 +97,12 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
 
   const refreshStoryPin = () => {
     storyPinDuration = Math.max(1800, window.innerHeight * 1.1 * storyItems.length);
+    const zoom = pageZoom();
     const detailCenter = storyDetail.offsetTop + storyItems[0].offsetHeight / 2;
-    const pinTop = window.innerHeight * 0.43 - detailCenter;
+    const pinTop = window.innerHeight / zoom * 0.43 - detailCenter;
     story.style.setProperty("--story-pin-top", `${pinTop}px`);
-    story.style.height = `${storyCanvas.offsetHeight + storyPinDuration}px`;
-    storyPinStart = story.getBoundingClientRect().top + window.scrollY - pinTop;
+    story.style.height = `${storyCanvas.offsetHeight + storyPinDuration / zoom}px`;
+    storyPinStart = story.getBoundingClientRect().top + window.scrollY - pinTop * zoom;
     scheduleStoryScroll();
   };
 
@@ -127,8 +132,8 @@ if (process && "IntersectionObserver" in window && !window.matchMedia("(prefers-
   const processPhotoFrames = process.querySelectorAll(".process__photo-frame");
   let zoomFrame = 0;
 
-  // 이미지가 화면에 1/3 드러나기 전에는 작은 상태로 가만히 있다가, 1/3이 넘으면 그때부터 스크롤에 맞춰 커진다.
-  // 스크롤을 다시 올리면 같은 비율로 다시 작아진다.
+  // 이미지가 화면에 1/3 드러나기 전에는 작은 상태로 가만히 있다가, 1/3이 넘으면 그때부터 스크롤에 맞춰 커지고,
+  // 이미지 전체가 화면 안에 들어오면(아래 여백 5%) 최대 크기가 된다. 스크롤을 다시 올리면 같은 비율로 다시 작아진다.
   // 이미지는 작은 크기(72%)로 틀 아래쪽에 붙어 있으므로, 틀이 아니라 실제로 보이는 작은 이미지 기준으로 1/3을 잰다.
   const minScale = 0.72;
   const maxScale = 1.12;
@@ -141,7 +146,7 @@ if (process && "IntersectionObserver" in window && !window.matchMedia("(prefers-
       const smallHeight = bounds.height * minScale;
       const smallTop = bounds.bottom - smallHeight;
       const shownHeight = viewportHeight - smallTop;
-      const zoomDistance = viewportHeight * 0.7;
+      const zoomDistance = smallHeight * (2 / 3) + viewportHeight * 0.05;
       const progress = Math.max(0, Math.min(1, (shownHeight - smallHeight / 3) / zoomDistance));
       frame.querySelector(".process__photo").style.setProperty("--process-photo-scale", (minScale + progress * (maxScale - minScale)).toFixed(3));
     });
@@ -186,7 +191,7 @@ let headerFrame = 0;
 
 const updateHeaderTone = () => {
   headerFrame = 0;
-  const line = siteHeader.getBoundingClientRect().top + siteHeader.offsetHeight / 2;
+  const line = siteHeader.getBoundingClientRect().top + siteHeader.offsetHeight * pageZoom() / 2;
   const onLight = lightAreas.some((area) => {
     const bounds = area.getBoundingClientRect();
     return bounds.top <= line && bounds.bottom >= line;
@@ -444,14 +449,14 @@ document.querySelectorAll(".mapea-feature__visual").forEach((visual) => {
   track.addEventListener("pointermove", (event) => {
     if (event.pointerId !== dragId) return;
     dragX = event.clientX - startX;
-    visual.style.setProperty("--drag", `${dragX}px`);
+    visual.style.setProperty("--drag", `${dragX / pageZoom()}px`);
   });
   const endDrag = (event) => {
     if (event.pointerId !== dragId) return;
     dragId = null;
     visual.classList.remove("is-dragging");
     visual.style.setProperty("--drag", "0px");
-    const threshold = Math.min(120, visual.offsetWidth * .12);
+    const threshold = Math.min(120, visual.offsetWidth * pageZoom() * .12);
     if (dragX <= -threshold) move(1);
     else if (dragX >= threshold) move(-1);
     schedule();
@@ -478,7 +483,7 @@ if (canAnimate) {
     const viewport = window.innerHeight;
 
     stackSections.forEach((section, index) => {
-      section.style.setProperty("--stick-top", `${Math.min(0, viewport - section.offsetHeight)}px`);
+      section.style.setProperty("--stick-top", `${Math.min(0, viewport / pageZoom() - section.offsetHeight)}px`);
       const next = stackSections[index + 1];
       const progress = next ? clamp01(1 - next.getBoundingClientRect().top / viewport) : 0;
       section.style.setProperty("--stack-progress", progress.toFixed(3));

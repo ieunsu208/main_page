@@ -94,6 +94,15 @@
   font-display: swap;
 }
 
+:root {
+  /* 768px 이상(노트북·데스크톱)에서는 1920px 디자인을 화면 폭에 맞춰 통째로 축소·확대한다(index.html 머리 스크립트가 --z와 zoom을 설정).
+     zoom 안에서는 vw·vh도 함께 배율이 곱해지므로, 뷰포트 단위는 --z로 나눈 값을 쓴다. */
+  --z: 1;
+  --vw: calc(1vw / var(--z));
+  --vh: calc(1vh / var(--z));
+  --svh: calc(1svh / var(--z));
+}
+
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
@@ -102,7 +111,7 @@ body { margin: 0; background: #080a09; }
 .hero {
   position: relative;
   width: 100%;
-  height: min(1080px, max(720px, 100svh));
+  height: min(1200px, max(720px, calc(100 * var(--svh))));
   overflow: hidden;
   isolation: isolate;
   color: #fff;
@@ -300,14 +309,14 @@ body { margin: 0; background: #080a09; }
 
 .story__intro h2 {
   margin: 0;
-  font: 700 clamp(24px, 2.2917vw, 44px) / 1.36364 "Bookk Myungjo", serif;
+  font: 700 clamp(24px, calc(2.2917 * var(--vw)), 44px) / 1.36364 "Nanum Myeongjo", serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
 
 .story__intro p {
   margin: 121px 0 0;
-  font: 400 clamp(12px, .9375vw, 18px) / 1.8 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(12px, calc(.9375 * var(--vw)), 18px) / 1.8 "Pretendard", Arial, sans-serif;
 }
 
 .story__photo {
@@ -400,7 +409,7 @@ body { margin: 0; background: #080a09; }
 
 /* 고정 스토리 문구별 위치 (Figma `애니메이션` › 2-2·2-3·2-4 프레임, 1920×2272 기준)
    기준점은 첫 문구 위치(x140, y1053, 폭 516). 여백 %는 이 폭(516px)에 대한 비율 */
-@media (min-width: 1101px) {
+@media (min-width: 768px) {
   .story--pin-ready .story__detail-item { justify-self: start; }
   .story--pin-ready .story__detail-item:nth-child(2) { width: 75.775%; margin: 0 0 0 87.403%; }        /* 2-2: x591 y1053 폭391 */
   .story--pin-ready .story__detail-item:nth-child(3) { width: 91.279%; margin: 29.457% 0 0 0; }        /* 2-3: x140 y1205 폭471 */
@@ -417,14 +426,14 @@ body { margin: 0; background: #080a09; }
 
 .story__detail h3 {
   margin: 0 0 10px;
-  font: 600 clamp(15px, 1.1458vw, 22px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 600 clamp(15px, calc(1.1458 * var(--vw)), 22px) / 1.2 "Pretendard", Arial, sans-serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
 
 .story__detail p {
   margin: 0;
-  font: 400 clamp(12px, .9375vw, 18px) / 26px "Pretendard", Arial, sans-serif;
+  font: 500 clamp(12px, calc(.9375 * var(--vw)), 18px) / 26px "Pretendard", Arial, sans-serif;
   letter-spacing: -.02em;
   white-space: normal;
 }
@@ -478,7 +487,7 @@ body { margin: 0; background: #080a09; }
 
 .process__intro h2 {
   margin: 0;
-  font: 300 clamp(24px, 2.2917vw, 44px) / 55px "Bookk Myungjo", serif;
+  font: 400 clamp(24px, calc(2.2917 * var(--vw)), 44px) / 55px "Nanum Myeongjo", serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
@@ -488,7 +497,8 @@ body { margin: 0; background: #080a09; }
 .process__intro p {
   width: 100%;
   margin: 8px 0 0;
-  font: 500 clamp(11px, .7292vw, 14px) / 1.8 "Pretendard", Arial, sans-serif;
+  color: #63685f;
+  font: 500 clamp(12px, calc(.9375 * var(--vw)), 18px) / 1.8 "Pretendard", Arial, sans-serif;
   letter-spacing: -.02em;
   white-space: nowrap;
 }
@@ -511,19 +521,19 @@ body { margin: 0; background: #080a09; }
   will-change: transform;
 }
 
-.process__text { width: 18.2292%; }
-.process__text--natural { top: 30.4623%; left: 33.9063%; }
-.process__text--extraction { top: 56.6868%; left: 39.1146%; text-align: right; }
-.process__text--aging { top: 82.3060%; left: 33.9063%; }
+.process__text { width: 18.2292%; color: #63685f; }
+.process__text--natural { top: 30.4073%; left: 33.9063%; }
+.process__text--extraction { top: 56.6318%; left: 39.1146%; text-align: right; }
+.process__text--aging { top: 81.9758%; left: 33.9063%; }
 
 .process__text h3 {
-  margin: 0 0 30px;
-  font: 700 clamp(14px, .9375vw, 18px) / 21px "Pretendard", Arial, sans-serif;
+  margin: 0 0 20px;
+  font: 700 clamp(16px, calc(1.1458 * var(--vw)), 22px) / 1.4 "Pretendard", Arial, sans-serif;
 }
 
 .process__text p {
   margin: 0;
-  font: 500 clamp(11px, .7292vw, 14px) / 1.8 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(11px, calc(.8333 * var(--vw)), 16px) / 1.6 "Pretendard", Arial, sans-serif;
 }
 
 .process--motion-ready .process__text h3,
@@ -601,21 +611,21 @@ body { margin: 0; background: #080a09; }
 
 .scent-system__intro h2 {
   margin: 0;
-  font: 300 clamp(18px, 1.5625vw, 30px) / 34px "Bookk Myungjo", Georgia, serif;
+  font: 300 clamp(18px, calc(1.5625 * var(--vw)), 30px) / 34px "Bookk Myungjo", Georgia, serif;
   letter-spacing: .02em;
   white-space: nowrap;
 }
 
 .scent-system__intro h2 strong {
   font-weight: 700;
-  font-size: clamp(21px, 1.7708vw, 34px);
+  font-size: clamp(21px, calc(1.7708 * var(--vw)), 34px);
 }
 
 .scent-system__intro p {
-  width: 75.8105%;
+  width: 90.5237%;
   margin: 24px auto 0;
   color: #bfbdb8;
-  font: 400 clamp(10px, .7292vw, 14px) / 1.4 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(12px, calc(.9375 * var(--vw)), 18px) / 1.4 "Pretendard", Arial, sans-serif;
   letter-spacing: -.02em;
   white-space: nowrap;
 }
@@ -676,7 +686,7 @@ body { margin: 0; background: #080a09; }
   left: 7.0258%;
   margin: 0;
   color: #b6b2a7;
-  font: 400 clamp(9px, .7292vw, 14px) / 1.1 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(9px, calc(.7292 * var(--vw)), 14px) / 1.1 "Pretendard", Arial, sans-serif;
   writing-mode: vertical-rl;
   text-orientation: upright;
   white-space: nowrap;
@@ -704,20 +714,20 @@ body { margin: 0; background: #080a09; }
 .scent-system__card-columns h3 {
   left: 0;
   color: #303007;
-  font: 600 clamp(12px, 1.0417vw, 20px) / 1.1 "Pretendard", Arial, sans-serif;
+  font: 600 clamp(12px, calc(1.0417 * var(--vw)), 20px) / 1.1 "Pretendard", Arial, sans-serif;
   letter-spacing: 0;
 }
 
 .scent-system__card-tagline {
   left: 24.0741%;
   color: #a09a85;
-  font: 500 clamp(8px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(8px, calc(.625 * var(--vw)), 12px) / 1.2 "Pretendard", Arial, sans-serif;
 }
 
 .scent-system__card-description,
 .scent-system__card-use {
   color: #293311;
-  font: 500 clamp(10px, .8333vw, 16px) / 1.1 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(10px, calc(.8333 * var(--vw)), 16px) / 1.1 "Pretendard", Arial, sans-serif;
   letter-spacing: .04em;
   word-spacing: -1.05em;
 }
@@ -762,7 +772,7 @@ body { margin: 0; background: #080a09; }
   width: 100%;
   margin: 0;
   color: #a4a4ad;
-  font: 400 clamp(9px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 400 clamp(10px, calc(.7292 * var(--vw)), 14px) / 1.2 "Pretendard", Arial, sans-serif;
   text-align: center;
 }
 
@@ -813,7 +823,7 @@ body { margin: 0; background: #080a09; }
   cursor: pointer;
   transition: width 500ms cubic-bezier(.22, 1, .36, 1), background-color 500ms ease;
 }
-.mapea-feature__indicators button[aria-pressed="true"] { width: 26px; background: var(--mapea-accent, #40854c); }
+.mapea-feature__indicators button[aria-pressed="true"] { width: 26px; background: var(--mapea-accent, #355d39); }
 
 .mapea-feature__details { isolation: isolate; background: #edebe9; }
 .mapea-feature__details::before {
@@ -838,28 +848,30 @@ body { margin: 0; background: #080a09; }
 
 .mapea-feature__copy {
   position: absolute;
-  top: 9.6%;
+  top: 9.5%;
   right: 7.2727%;
   left: 7.2727%;
 }
 
 .mapea-feature__eyebrow {
-  margin: 0 0 37px;
-  color: #8f8e8b;
-  font: 400 clamp(10px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif;
+  margin: 0 0 30px;
+  color: #71717a;
+  font: 300 clamp(10px, calc(.625 * var(--vw)), 12px) / 1.4 "Pretendard", Arial, sans-serif;
 }
 
 .mapea-feature__copy h2 {
   margin: 0;
-  font: 300 clamp(20px, 1.3542vw, 26px) / 1.4 "Bookk Myungjo", serif;
+  font: 300 clamp(18px, calc(1.25 * var(--vw)), 24px) / 1.4 "Bookk Myungjo", serif;
   letter-spacing: .02em;
 }
 
-.mapea-feature__copy h2 strong { font-size: clamp(24px, 1.6667vw, 32px); font-weight: 700; }
+.mapea-feature__hanja { font-family: "Pretendard", Arial, sans-serif; font-weight: 500; }
+.mapea-feature__copy h2 strong { font-size: clamp(23px, calc(1.5625 * var(--vw)), 30px); font-weight: 700; letter-spacing: .02em; }
 .mapea-feature__description {
   max-width: 720px;
-  margin: 12px 0 0;
-  font: 400 clamp(11px, .7292vw, 14px) / 1.6 "Pretendard", Arial, sans-serif;
+  margin: 10px 0 0;
+  color: #52525b;
+  font: 500 clamp(12px, calc(.8333 * var(--vw)), 16px) / 1.4 "Pretendard", Arial, sans-serif;
   letter-spacing: -.02em;
 }
 
@@ -875,17 +887,17 @@ body { margin: 0; background: #080a09; }
 .mapea-feature__tags li {
   padding: 6px 12px;
   border-radius: 100px;
-  background: #4f8a59;
+  background: #4b8851;
   color: #fff;
-  font: 400 clamp(10px, .625vw, 12px) / 1.1667 "Pretendard", Arial, sans-serif;
+  font: 600 clamp(11px, calc(.7292 * var(--vw)), 14px) / 1.4 "Pretendard", Arial, sans-serif;
   letter-spacing: .02em;
   white-space: nowrap;
 }
 
 .mapea-feature__footer {
   position: absolute;
-  right: 7.2727%;
-  bottom: 9.6%;
+  right: 6.8182%;
+  bottom: 9.5%;
   left: 7.2727%;
   display: flex;
   align-items: flex-end;
@@ -894,20 +906,20 @@ body { margin: 0; background: #080a09; }
 }
 
 .mapea-feature__price { display: flex; align-items: baseline; gap: 10px; margin: 0; white-space: nowrap; }
-.mapea-feature__price strong { font: 700 clamp(17px, 1.25vw, 24px) / 1.2 "Pretendard", Arial, sans-serif; }
-.mapea-feature__price span { color: #9a9896; font: 400 clamp(10px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif; }
+.mapea-feature__price strong { font: 600 clamp(17px, calc(1.25 * var(--vw)), 24px) / 1.2 "Pretendard", Arial, sans-serif; }
+.mapea-feature__price span { color: #71717a; font: 300 clamp(10px, calc(.625 * var(--vw)), 12px) / 1.2 "Pretendard", Arial, sans-serif; }
 
 .mapea-feature__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  width: 190px;
-  min-height: 52px;
+  min-height: 55px;
+  padding: 0 40px;
   flex: none;
   background: #1e2229;
   color: #fff;
-  font: 500 clamp(10px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(11px, calc(.8333 * var(--vw)), 16px) / 1.2 "Pretendard", Arial, sans-serif;
+  letter-spacing: .04em;
   text-decoration: none;
 }
 
@@ -918,7 +930,8 @@ body { margin: 0; background: #080a09; }
 .mapea-feature--second .mapea-feature__copy { text-align: right; }
 .mapea-feature--second .mapea-feature__description { margin-left: auto; }
 .mapea-feature--second .mapea-feature__tags { justify-content: flex-end; }
-.mapea-feature--second .mapea-feature__tags li { background: #4b1412; }
+.mapea-feature--second .mapea-feature__tags li { background: #540e0f; }
+.mapea-feature--second .mapea-feature__footer { right: 7.2727%; left: 6.8182%; }
 .mapea-feature--second .mapea-feature__artwork {
   top: -17.2%;
   left: 0;
@@ -927,7 +940,7 @@ body { margin: 0; background: #080a09; }
   opacity: .2;
 }
 .mapea-feature--second .mapea-feature__indicators { left: 43.75%; }
-.mapea-feature--second { --mapea-accent: #5b1616; }
+.mapea-feature--second { --mapea-accent: #540e0f; }
 
 .mapea-feature--third .mapea-feature__details::before { opacity: .4; }
 .mapea-feature--third .mapea-feature__artwork {
@@ -938,17 +951,15 @@ body { margin: 0; background: #080a09; }
   opacity: .2;
 }
 .mapea-feature--third .mapea-feature__copy { top: 9.5%; }
-.mapea-feature--third .mapea-feature__eyebrow { margin-bottom: 29px; }
-.mapea-feature--third .mapea-feature__copy h2 { line-height: 43px; }
-.mapea-feature--third .mapea-feature__description { max-width: 583px; margin-top: 9px; }
+.mapea-feature--third .mapea-feature__copy h2 { line-height: 1.4; }
+.mapea-feature--third .mapea-feature__description { max-width: 583px; }
 .mapea-feature--third .mapea-feature__tags li { background: #784a31; }
 .mapea-feature--third { --mapea-accent: #784a31; }
-.mapea-feature--third .mapea-feature__footer { right: 6.5909%; bottom: 9.7%; }
-.mapea-feature--third .mapea-feature__button { min-height: 50px; }
+.mapea-feature--third .mapea-feature__footer { right: 6.5909%; bottom: 9%; }
 
 .mapea-feature__object {
   position: absolute;
-  top: 40.5%;
+  top: 40.2%;
   left: 7.2727%;
   width: 70.4545%;
   color: #18181b;
@@ -956,11 +967,11 @@ body { margin: 0; background: #080a09; }
 .mapea-feature__object-label {
   margin: 0;
   color: #71717a;
-  font: 400 13px / 16px "Pretendard", Arial, sans-serif;
+  font: 300 13px / 16px "Pretendard", Arial, sans-serif;
 }
 .mapea-feature__object h3 {
   margin: 6px 0 0;
-  font: 600 18px / 21px "Pretendard", Arial, sans-serif;
+  font: 600 20px / 24px "Pretendard", Arial, sans-serif;
 }
 .mapea-feature__object-items {
   display: grid;
@@ -983,11 +994,11 @@ body { margin: 0; background: #080a09; }
 }
 .mapea-feature__object-item p {
   margin: 10px 0 0;
-  font: 400 14px / 17px "Pretendard", Arial, sans-serif;
+  font: 400 16px / 19px "Pretendard", Arial, sans-serif;
 }
 .mapea-feature__object-divider { width: 1px; height: 261px; background: #cac8c4; }
 
-@media (max-width: 1100px) {
+@media (max-width: 767px) {
   .mapea-feature--third .mapea-feature__details {
     display: flex;
     flex-direction: column;
@@ -1007,7 +1018,7 @@ body { margin: 0; background: #080a09; }
   .mapea-feature--third .mapea-feature__object { max-width: 620px; margin-top: 72px; }
   .mapea-feature--third .mapea-feature__footer { margin-top: 80px; }
   .mapea-feature--third .mapea-feature__copy h2 { line-height: 1.4; }
-  .mapea-feature__object-items { gap: clamp(20px, 7vw, 79.5px); }
+  .mapea-feature__object-items { gap: clamp(20px, calc(7 * var(--vw)), 79.5px); }
 }
 
 @media (max-width: 600px) {
@@ -1022,7 +1033,7 @@ body { margin: 0; background: #080a09; }
   .mapea-feature--third .mapea-feature__footer { margin-top: 64px; }
 }
 
-@media (max-width: 1500px) {
+@media (max-width: 767px) {
   .story__detail p { white-space: normal; }
   .story__desktop-break { display: none; }
   .process__intro p { white-space: normal; }
@@ -1030,12 +1041,12 @@ body { margin: 0; background: #080a09; }
   .scent-system__intro p { white-space: normal; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .site-header__inner { width: calc(100% - 48px); }
   .hero__content { top: 40%; }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 767px) {
   .story__canvas {
     display: flex;
     flex-direction: column;
@@ -1060,7 +1071,7 @@ body { margin: 0; background: #080a09; }
     width: 100%;
     height: auto;
   }
-  .story__intro h2 { font-size: clamp(23px, 4vw, 32px); white-space: normal; }
+  .story__intro h2 { font-size: clamp(23px, calc(4 * var(--vw)), 32px); white-space: normal; }
   .story__intro p { margin-top: 32px; font-size: 14px; }
   .story__photo--top { aspect-ratio: 748 / 872; }
   .story__detail { margin: 12px 0 0; }
@@ -1088,7 +1099,7 @@ body { margin: 0; background: #080a09; }
     width: min(100%, 471px);
   }
   .process__intro { margin-bottom: 24px; }
-  .process__intro h2 { font-size: clamp(24px, 4vw, 32px); line-height: 1.4; white-space: normal; }
+  .process__intro h2 { font-size: clamp(24px, calc(4 * var(--vw)), 32px); line-height: 1.4; white-space: normal; }
   .process__intro p { width: 100%; margin-top: 16px; font-size: 14px; white-space: normal; }
   .process__photo-frame--extraction,
   .process__text--extraction { align-self: flex-end; }
@@ -1118,11 +1129,11 @@ body { margin: 0; background: #080a09; }
     width: 100%;
   }
   .scent-system__intro h2 {
-    font-size: clamp(23px, 3vw, 30px);
+    font-size: clamp(23px, calc(3 * var(--vw)), 30px);
     line-height: 1.35;
     white-space: normal;
   }
-  .scent-system__intro h2 strong { font-size: clamp(25px, 3.2vw, 34px); }
+  .scent-system__intro h2 strong { font-size: clamp(25px, calc(3.2 * var(--vw)), 34px); }
   .scent-system__intro p {
     width: min(100%, 608px);
     margin-top: 20px;
@@ -1155,8 +1166,8 @@ body { margin: 0; background: #080a09; }
   .mapea-feature__details { min-height: 540px; }
   .mapea-feature__copy { top: 64px; right: 40px; left: 40px; }
   .mapea-feature__eyebrow { margin-bottom: 28px; }
-  .mapea-feature__copy h2 { font-size: clamp(22px, 3vw, 26px); }
-  .mapea-feature__copy h2 strong { font-size: clamp(26px, 3.5vw, 32px); }
+  .mapea-feature__copy h2 { font-size: clamp(22px, calc(3 * var(--vw)), 26px); line-height: 1.4; }
+  .mapea-feature__copy h2 strong { font-size: clamp(26px, calc(3.5 * var(--vw)), 32px); }
   .mapea-feature__description { font-size: 14px; }
   .mapea-feature__tags li { font-size: 12px; }
   .mapea-feature__footer { right: 40px; bottom: 48px; left: 40px; }
@@ -1177,7 +1188,7 @@ body { margin: 0; background: #080a09; }
   .site-logo { font-size: 18px; }
   .site-nav { gap: 2px; font-size: 11px; }
   .site-nav > * { min-width: 0; padding: 8px 6px; }
-  .hero h1 { font-size: clamp(25px, 6vw, 36px); }
+  .hero h1 { font-size: clamp(25px, calc(6 * var(--vw)), 36px); }
   .hero__caption { bottom: 28px; font-size: 10px; }
 
   .scent-system__canvas { padding: 72px 20px 80px; }
@@ -1245,11 +1256,11 @@ body { margin: 0; background: #080a09; }
 
 .discovery__intro h2 {
   margin: 0;
-  font: 300 clamp(25px, 1.98vw, 38px) / 1.4 "Bookk Myungjo", serif;
+  font: 300 clamp(16px, calc(1.25 * var(--vw)), 24px) / 1.4 "Bookk Myungjo", serif;
   letter-spacing: .02em;
 }
 
-.discovery__intro h2 strong { font-weight: 700; }
+.discovery__intro h2 strong { font-size: clamp(30px, calc(2.6042 * var(--vw)), 50px); font-weight: 700; letter-spacing: .02em; }
 
 .discovery__tags {
   display: flex;
@@ -1276,11 +1287,13 @@ body { margin: 0; background: #080a09; }
 }
 
 .discovery__tag-list span {
-  padding: 7px 12px;
+  padding: 6px 12px;
   border-radius: 100px;
   background: #434242;
+  box-shadow: inset 0 0 0 1px #540e0f;
   color: #fff;
-  font: 400 clamp(10px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 600 clamp(12px, calc(.8333 * var(--vw)), 16px) / 1.2 "Pretendard", Arial, sans-serif;
+  letter-spacing: .02em;
   white-space: nowrap;
 }
 
@@ -1300,11 +1313,12 @@ body { margin: 0; background: #080a09; }
   height: 62.79762%;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 767px) {
   .discovery__canvas { width: min(100%, 760px); aspect-ratio: auto; }
   .discovery__landscape { height: 480px; object-position: center top; }
   .discovery__intro { position: relative; top: auto; left: auto; width: 100%; padding: 100px 24px 96px; transform: none; }
-  .discovery__intro h2 { font-size: clamp(26px, 4vw, 38px); }
+  .discovery__intro h2 { font-size: clamp(26px, calc(4 * var(--vw)), 38px); }
+  .discovery__intro h2 strong { font-size: 1em; }
   .discovery__photo-shadow,
   .discovery__photo { position: relative; top: auto; left: auto; height: auto; aspect-ratio: 1920 / 832; }
   .discovery__photo-shadow { position: absolute; top: auto; bottom: 0; aspect-ratio: 1920 / 844; transform: translateY(-.71%); }
@@ -1312,7 +1326,7 @@ body { margin: 0; background: #080a09; }
 
 @media (max-width: 600px) {
   .discovery__intro { padding: 72px 20px 72px; }
-  .discovery__intro h2 { font-size: clamp(21px, 6vw, 29px); }
+  .discovery__intro h2 { font-size: clamp(21px, calc(6 * var(--vw)), 29px); }
   .discovery__tags { gap: 10px; }
   .discovery__tag-list { gap: 6px; }
   .discovery__tag-list span { padding: 6px 8px; font-size: 10px; }
@@ -1376,7 +1390,7 @@ body { margin: 0; background: #080a09; }
   aspect-ratio: 1;
   background: #1e2229;
   color: #fff;
-  font: 700 clamp(16px, 1.667vw, 32px) / 1 "Bookk Myungjo", serif;
+  font: 500 clamp(14px, calc(1.3542 * var(--vw)), 26px) / 1 "Pretendard", Arial, sans-serif;
 }
 
 .fragrance-story__card h3 {
@@ -1385,7 +1399,7 @@ body { margin: 0; background: #080a09; }
   align-items: center;
   width: 100%;
   margin: 26px 0 0;
-  font: 600 clamp(14px, 1.354vw, 26px) / 1.1 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(14px, calc(1.354 * var(--vw)), 26px) / 1.1 "Pretendard", Arial, sans-serif;
 }
 
 .fragrance-story__card h3 span + span { margin-top: 26px; }
@@ -1396,7 +1410,7 @@ body { margin: 0; background: #080a09; }
   left: 0;
   width: 100%;
   color: #a1a1aa;
-  font: 400 clamp(9px, .729vw, 14px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(10px, calc(.8333 * var(--vw)), 16px) / 1.2 "Pretendard", Arial, sans-serif;
 }
 
 .fragrance-story__rail {
@@ -1422,7 +1436,7 @@ body { margin: 0; background: #080a09; }
   top: 29.444%;
   left: 0;
   margin: 0;
-  font: 700 clamp(18px, 1.771vw, 34px) / 1.1 "Bookk Myungjo", serif;
+  font: 700 clamp(18px, calc(1.771 * var(--vw)), 34px) / 1.1 "Bookk Myungjo", serif;
   text-align: center;
   white-space: nowrap;
 }
@@ -1433,9 +1447,10 @@ body { margin: 0; background: #080a09; }
   align-items: center;
 }
 
-.fragrance-story__rail-hanzi { font-family: "Pretendard", Arial, sans-serif; font-weight: 600; }
+.fragrance-story__rail-hanzi { font-family: "Pretendard", Arial, sans-serif; font-weight: 500; }
 .fragrance-story__rail-separator { font-family: "Pretendard", Arial, sans-serif; font-weight: 600; }
 .fragrance-story__rail-desktop .fragrance-story__rail-separator { margin-top: .35em; }
+.text-dot { font-weight: 700; }
 .fragrance-story__rail-word { font-family: "Bookk Myungjo", serif; font-weight: 700; }
 .fragrance-story__rail-word--second { margin-top: .97em; }
 .fragrance-story__rail-word--third { margin-top: 1.24em; }
@@ -1443,12 +1458,12 @@ body { margin: 0; background: #080a09; }
 
 .fragrance-story__rail-mobile { display: none; }
 
-@media (max-width: 1000px) {
+@media (max-width: 767px) {
   .fragrance-story__canvas { min-height: 700px; aspect-ratio: auto; }
   .fragrance-story__landscape { top: -10%; left: -25%; width: 150%; height: 110%; object-fit: cover; }
   .fragrance-story__rail { top: 64px; left: 24px; width: calc(100% - 48px); height: auto; }
   .fragrance-story__rail::before { top: 50%; left: 0; width: 42px; height: 2px; }
-  .fragrance-story__rail h2 { position: relative; top: auto; left: auto; margin-left: 56px; font-size: clamp(22px, 3vw, 30px); text-align: left; }
+  .fragrance-story__rail h2 { position: relative; top: auto; left: auto; margin-left: 56px; font-size: clamp(22px, calc(3 * var(--vw)), 30px); text-align: left; }
   .fragrance-story__rail-desktop { display: none; }
   .fragrance-story__rail-mobile { display: inline; }
   .fragrance-story__trio { top: 190px; left: 50%; width: min(calc(100% - 48px), 420px); height: 410px; transform: translateX(-50%); }
@@ -1461,7 +1476,7 @@ body { margin: 0; background: #080a09; }
 @media (max-width: 600px) {
   .fragrance-story__canvas { min-height: 620px; }
   .fragrance-story__rail { top: 54px; }
-  .fragrance-story__rail h2 { font-size: clamp(18px, 5vw, 22px); }
+  .fragrance-story__rail h2 { font-size: clamp(18px, calc(5 * var(--vw)), 22px); }
   .fragrance-story__trio { top: 156px; height: 390px; }
   .fragrance-story__card { width: 60px; }
   .fragrance-story__card h3 { margin-top: 24px; font-size: 20px; }
@@ -1518,43 +1533,46 @@ body { margin: 0; background: #080a09; }
   align-items: center;
   gap: 34px;
   margin: 0;
-  font: 700 clamp(15px, 1.458vw, 28px) / 1.15 "Bookk Myungjo", serif;
+  font: 700 clamp(15px, calc(1.458 * var(--vw)), 28px) / 1.15 "Bookk Myungjo", serif;
   text-align: center;
   white-space: nowrap;
   transform: translateX(-50%);
 }
 
-.product-gallery__scene--kit h2 { top: 32%; gap: 18px; font-size: clamp(13px, 1.25vw, 24px); }
+.product-gallery__scene--kit h2 { top: 32%; gap: 18px; }
 
 .product-gallery__cart,
 .product-gallery__volume {
   position: absolute;
   z-index: 2;
   bottom: 9.158%;
-  font: 400 clamp(9px, .729vw, 14px) / 1.2 "Pretendard", Arial, sans-serif;
+  font: 500 clamp(9px, calc(.729 * var(--vw)), 14px) / 1.2 "Pretendard", Arial, sans-serif;
   white-space: nowrap;
 }
 
 .product-gallery__cart {
   left: 10.417%;
+  font-size: clamp(8px, calc(.625 * var(--vw)), 12px);
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid transparent;
+  border: 1px solid #d4d4d4;
+  color: #d4d4d4;
   cursor: pointer;
   transition: border-color 400ms ease;
 }
 
-/* 장바구니 담기: 마우스를 올렸을 때만 테두리가 나타난다 */
-.product-gallery__cart:hover { border-color: rgba(255, 255, 255, .8); }
+/* 장바구니 담기: 마우스를 올리면 테두리·글자가 흰색으로 */
+.product-gallery__cart:hover { border-color: #fff; color: #fff; }
 
 @media (hover: none) {
   .product-gallery__cart { border-color: rgba(255, 255, 255, .8); }
 }
 
-.product-gallery__volume { right: 10.417%; color: #d4d4d4; }
+.product-gallery__volume { right: 10.417%; color: #a1a1a1; }
 
 .product-gallery__product { display: flex; align-items: center; justify-content: center; }
 .product-gallery__product--yuja { background: #858585; }
@@ -1573,7 +1591,7 @@ body { margin: 0; background: #080a09; }
 .product-gallery__product--sandalwood img { width: 75.42%; height: 66.3%; }
 .product-gallery__product--kit img { width: 66.46%; height: 71.61%; transform: scale(1.45); }
 
-@media (max-width: 1100px) {
+@media (max-width: 767px) {
   .product-gallery__scene h2 { gap: 18px; }
   .product-gallery__scene--kit h2 { gap: 10px; }
   .product-gallery__cart { min-height: 27px; padding: 0 6px; }
@@ -1581,8 +1599,8 @@ body { margin: 0; background: #080a09; }
 
 @media (max-width: 760px) {
   .product-gallery__canvas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .product-gallery__scene h2 { gap: 14px; font-size: clamp(17px, 4vw, 23px); }
-  .product-gallery__scene--kit h2 { top: 27%; gap: 8px; font-size: clamp(14px, 3.5vw, 20px); }
+  .product-gallery__scene h2 { gap: 14px; font-size: clamp(17px, calc(4 * var(--vw)), 23px); }
+  .product-gallery__scene--kit h2 { top: 27%; gap: 8px; font-size: clamp(14px, calc(3.5 * var(--vw)), 20px); }
   .product-gallery__cart,
   .product-gallery__volume { bottom: 8.5%; font-size: 10px; }
   .product-gallery__cart { min-height: 24px; padding: 0 5px; }
@@ -1633,12 +1651,12 @@ body { margin: 0; background: #080a09; }
   position: absolute;
   z-index: 1;
   top: calc(var(--u) * 220);
-  left: calc(var(--u) * 140);
+  left: calc(var(--u) * 128);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--u) * 20);
-  width: calc(var(--u) * 1641);
+  gap: calc(var(--u) * 31);
+  width: calc(var(--u) * 1665);
 }
 
 .lifestyle__heading h2 {
@@ -1679,9 +1697,10 @@ body { margin: 0; background: #080a09; }
   padding: calc(var(--u) * 6) calc(var(--u) * 12);
   border-radius: 100px;
   background: #545352;
+  box-shadow: inset 0 0 0 1px #540e0f;
   color: #fff;
-  font: 500 calc(var(--u) * 14) / normal "Pretendard", sans-serif;
-  letter-spacing: calc(var(--u) * .28);
+  font: 500 calc(var(--u) * 16) / calc(var(--u) * 19) "Pretendard", sans-serif;
+  letter-spacing: calc(var(--u) * .32);
   white-space: nowrap;
 }
 
@@ -1788,14 +1807,14 @@ body { margin: 0; background: #080a09; }
   letter-spacing: calc(var(--u) * 1.44);
 }
 
-.lifestyle__row--guasha .lifestyle__text h3 { line-height: normal; white-space: nowrap; }
+.lifestyle__row--guasha .lifestyle__text h3 { line-height: 1; white-space: nowrap; }
 
 .lifestyle__row--gift .lifestyle__text { text-align: right; }
 .lifestyle__row--gift .lifestyle__text h3 { font-size: 0; line-height: 0; letter-spacing: calc(var(--u) * 1.68); }
-.lifestyle__row--gift .lifestyle__text h3 > * { line-height: normal; }
-.lifestyle__h-space { font: 300 calc(var(--u) * 24) / normal "Bookk Myungjo", serif; }
-.lifestyle__row--gift .lifestyle__text h3 strong { font: 700 calc(var(--u) * 36) / normal "Bookk Myungjo", serif; }
-.lifestyle__h-light { font: 300 calc(var(--u) * 30) / normal "Bookk Myungjo", serif; }
+.lifestyle__row--gift .lifestyle__text h3 > * { line-height: 1; }
+.lifestyle__h-space { font: 300 calc(var(--u) * 24) / 1 "Bookk Myungjo", serif; }
+.lifestyle__row--gift .lifestyle__text h3 strong { font: 700 calc(var(--u) * 36) / 1 "Bookk Myungjo", serif; }
+.lifestyle__h-light { font: 300 calc(var(--u) * 30) / 1 "Bookk Myungjo", serif; }
 
 .lifestyle__description {
   margin: 0;
@@ -2118,9 +2137,9 @@ body { margin: 0; background: #080a09; }
 @media (max-width: 760px) {
   .lifestyle__stage { height: auto; padding: 80px 20px 100px; }
   .lifestyle__orchid { opacity: .7; }
-  .lifestyle__orchid--pink { top: auto; bottom: -40px; left: auto; right: -30%; width: 80vw; height: 100vw; }
-  .lifestyle__orchid--butterfly { top: 38%; left: -30%; width: 85vw; height: 106vw; }
-  .lifestyle__orchid--right { top: 8%; left: auto; right: -30%; width: 80vw; height: 100vw; }
+  .lifestyle__orchid--pink { top: auto; bottom: -40px; left: auto; right: -30%; width: calc(80 * var(--vw)); height: calc(100 * var(--vw)); }
+  .lifestyle__orchid--butterfly { top: 38%; left: -30%; width: calc(85 * var(--vw)); height: calc(106 * var(--vw)); }
+  .lifestyle__orchid--right { top: 8%; left: auto; right: -30%; width: calc(80 * var(--vw)); height: calc(100 * var(--vw)); }
 
   .lifestyle__heading { position: relative; top: auto; left: auto; gap: 18px; width: 100%; }
   .lifestyle__title-small { font-size: 16px; letter-spacing: 1px; }
@@ -2166,7 +2185,7 @@ body { margin: 0; background: #080a09; }
   .lifestyle__links { gap: 24px; font-size: 14px; letter-spacing: -.28px; }
 
   .site-footer__stage { height: auto; padding: 40px 20px 70px; }
-  .site-footer__bottle { top: auto; bottom: -18vw; left: auto; right: -20vw; width: 110vw; height: 137.4vw; opacity: .7; }
+  .site-footer__bottle { top: auto; bottom: -calc(18 * var(--vw)); left: auto; right: -calc(20 * var(--vw)); width: calc(110 * var(--vw)); height: calc(137.4 * var(--vw)); opacity: .7; }
 
   .site-footer__paper {
     position: relative;
@@ -2355,20 +2374,20 @@ body { margin: 0; background: #080a09; }
   left: 36.2998%;
   display: flex;
   align-items: flex-start;
-  gap: min(1.6667vw, 32px);
+  gap: min(calc(1.6667 * var(--vw)), 32px);
   text-align: center;
   white-space: nowrap;
 }
 
 .scent-system__card-group { display: flex; align-items: flex-start; }
-.scent-system__card-group--title { gap: min(.4167vw, 8px); }
-.scent-system__card-group--copy { gap: min(.5729vw, 11px); }
+.scent-system__card-group--title { gap: min(calc(.4167 * var(--vw)), 8px); }
+.scent-system__card-group--copy { gap: min(calc(.5729 * var(--vw)), 11px); }
 .scent-system__card-rows h3,
 .scent-system__card-rows p { margin: 0; }
 .scent-system__card-rows span { display: block; }
-.scent-system__card-rows h3 { color: #303007; font: 600 clamp(12px, 1.0417vw, 20px) / 1.1 "Pretendard", Arial, sans-serif; }
-.scent-system__row-tagline { color: #a09a85; font: 500 clamp(8px, .625vw, 12px) / 1.2 "Pretendard", Arial, sans-serif; }
-.scent-system__row-text { color: #293311; font: 500 clamp(10px, .8333vw, 16px) / 1.1 "Pretendard", Arial, sans-serif; letter-spacing: .04em; }
+.scent-system__card-rows h3 { color: #303007; font: 600 clamp(12px, calc(1.0417 * var(--vw)), 20px) / 1.1 "Pretendard", Arial, sans-serif; }
+.scent-system__row-tagline { color: #a09a85; font: 500 clamp(8px, calc(.625 * var(--vw)), 12px) / 1.2 "Pretendard", Arial, sans-serif; }
+.scent-system__row-text { color: #293311; font: 500 clamp(10px, calc(.8333 * var(--vw)), 16px) / 1.1 "Pretendard", Arial, sans-serif; letter-spacing: .04em; }
 
 .scent-system__card-media { position: relative; min-width: 0; overflow: hidden; }
 
@@ -2385,7 +2404,7 @@ body { margin: 0; background: #080a09; }
 
 .scent-system__card-media::after { position: absolute; inset: 0; background: rgba(0, 0, 0, .2); content: ""; }
 
-@media (max-width: 1100px) {
+@media (max-width: 767px) {
   .scent-system__cards,
   .scent-system__cards[data-active] { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; overflow: visible; }
   .scent-system__tier { grid-area: 1 / 1; overflow: visible; transition: opacity 700ms ease, visibility 700ms; }
@@ -2408,13 +2427,13 @@ body { margin: 0; background: #080a09; }
 .motion .mapea-feature__slides { transition: transform 1000ms cubic-bezier(.65, 0, .35, 1); }
 
 /* 5~7섹션: 카드 쌓기 — 한 장이 완전히 보인 뒤 잠시 머물렀다가 다음 카드가 덮는다 */
-@media (min-width: 1101px) {
+@media (min-width: 768px) {
   .motion .mapea-stack > .mapea-feature {
     position: sticky;
     top: var(--stick-top, 0px);
   }
 
-  .motion .mapea-stack > .mapea-feature:not(:last-child) { margin-bottom: 55vh; }
+  .motion .mapea-stack > .mapea-feature:not(:last-child) { margin-bottom: calc(55 * var(--vh)); }
 
   .motion .mapea-stack > .mapea-feature::after {
     position: absolute;

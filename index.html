@@ -7,8 +7,25 @@
     <title>MILDO | 밀도</title>
     <link rel="icon" href="./assets/logo-mark.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/hero-background.png" as="image" />
-    <link rel="stylesheet" href="./style.css?v=20261127e" />
+    <link rel="stylesheet" href="./style.css?v=20261207g" />
     <script>
+      // 노트북·데스크톱(768px 이상)에서는 1920px 디자인을 화면 폭에 맞춰 통째로 축소해
+      // 어떤 화면에서도 1920 화면과 같은 구도로 보이게 한다. 화면이 작으면 글씨도 함께 작아진다.
+      // 1920보다 넓은 화면에서는 키우지 않고 1920 크기 그대로 가운데에 둔다. (767px 이하 휴대폰은 기존 반응형 레이아웃)
+      (function () {
+        var root = document.documentElement;
+        var applyPageZoom = function () {
+          root.style.zoom = "";
+          var width = root.clientWidth || window.innerWidth; // 스크롤바를 뺀 실제 폭
+          var zoom = window.innerWidth >= 768 ? Math.min(1, width / 1920) : 1;
+          window.__pageZoom = zoom;
+          root.style.setProperty("--z", zoom);
+          if (zoom !== 1) root.style.zoom = zoom;
+        };
+        applyPageZoom();
+        window.addEventListener("resize", applyPageZoom);
+      })();
+
       // 첫 화면부터 1섹션 제목·캡션을 숨겨 두기 위해 미리 motion 클래스를 붙임
       if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("motion");
@@ -117,7 +134,7 @@
 
           <div class="process__intro">
             <h2 id="process-title">밀도의 <strong>3단계 정통 조향 프로세스</strong></h2>
-            <p>한반도 청정 산지의 원료 확인부터 향의 손실을 줄이는 저온 추출 연구, 알코올을 다스리는 숙성까지 밀도가 향을 짓는 정직한 순서입니다.</p>
+            <p>한반도 청정 산지의 원료 확인부터 향의 손실을 줄이는 저온 추출 연구, 알코올을 다스리는 숙성까지 밀도가 향을 짓는 정직한 순서입니다</p>
           </div>
 
           <div class="process__photo-frame process__photo-frame--natural">
@@ -125,7 +142,7 @@
           </div>
           <div class="process__text process__text--natural">
             <h3>자연 원료 채취</h3>
-            <p>하동 청유자, 지리산 솔잎, 남원 홍화 등 한반도 청정 산지에서 최적의 원료를 확인하고 수급합니다.</p>
+            <p>하동 청유자, 지리산 솔잎, 남원 홍화 등 한반도 청정 산지에서 최적의 원료를 확인하고 수급합니다</p>
           </div>
 
           <div class="process__photo-frame process__photo-frame--extraction">
@@ -133,7 +150,7 @@
           </div>
           <div class="process__text process__text--extraction">
             <h3>향 보존 저온 추출 연구</h3>
-            <p>열에 의한 향 분자 파괴와 변색을 최소화하기 위해 비가열 저온 추출 공정을 연구하고 설계합니다.</p>
+            <p>열에 의한 향 분자 파괴와 변색을 최소화하기 위해 비가열 저온 추출 공정을 연구하고 설계합니다</p>
           </div>
 
           <div class="process__photo-frame process__photo-frame--aging">
@@ -141,7 +158,7 @@
           </div>
           <div class="process__text process__text--aging">
             <h3>안정화 및 저온 숙성</h3>
-            <p>알코올의 날카로운 자극을 다스리고 원료 본연의 잔향이 깊게 배어들도록 충분한 숙성 기간을 거칩니다.</p>
+            <p>알코올의 날카로운 자극을 다스리고 원료 본연의 잔향이 깊게 배어들도록 충분한 숙성 기간을 거칩니다</p>
           </div>
         </div>
       </section>
@@ -152,7 +169,7 @@
 
           <div class="scent-system__intro">
             <h2 id="scent-system-title">조선 마패의 영감에서 출발한 <strong>밀도만의 3단계 향 선택 체계</strong></h2>
-            <p>조선시대 마패에서 영감을 받아 밀도가 향의 깊이와 일상 속 사용 경험을 세 단계로 재구성한 <br class="scent-system__desktop-break" />브랜드 고유의 선택 체계입니다. 서열이 아닌 개인의 취향과 라이프스타일 목적에 맞는 최적의 경험을 선택해 보세요.</p>
+            <p>조선시대 마패에서 영감을 받아 밀도가 향의 깊이와 일상 속 사용 경험을 세 단계로 재구성한 브랜드<br class="scent-system__desktop-break" /> 고유의 선택 체계입니다. 서열이 아닌 개인의 취향과 라이프스타일 목적에 맞는 최적의 경험을 선택해 보세요</p>
           </div>
 
           <div class="scent-system__gallery">
@@ -160,7 +177,7 @@
               <div class="scent-system__tier scent-system__tier--one is-active" data-tier="1">
               <article class="scent-system__card" aria-labelledby="scent-yuja-title">
                 <div class="scent-system__card-copy">
-                  <p class="scent-system__card-index">1 마 패 · 香</p>
+                  <p class="scent-system__card-index">1 마 패 <span class="text-dot">·</span> 香</p>
                   <div class="scent-system__card-columns">
                     <h3 id="scent-yuja-title">유 자 청 송</h3>
                     <p class="scent-system__card-tagline">가 벼 운 일 상 &amp; 싱 글 착 향</p>
@@ -175,7 +192,7 @@
               <div class="scent-system__tier scent-system__tier--two" data-tier="2">
                 <article class="scent-system__card scent-system__card--rows" aria-labelledby="scent-redpine-title">
                   <div class="scent-system__card-copy">
-                    <p class="scent-system__card-index">2 마 패 · 香</p>
+                    <p class="scent-system__card-index">2 마 패 <span class="text-dot">·</span> 香</p>
                     <div class="scent-system__card-rows">
                       <div class="scent-system__card-group scent-system__card-group--title">
                         <h3 id="scent-redpine-title" aria-label="적송 홍화"><span aria-hidden="true">적<br />송<br />&nbsp;<br />홍<br />화</span></h3>
@@ -196,7 +213,7 @@
               <div class="scent-system__tier scent-system__tier--three" data-tier="3">
                 <article class="scent-system__card scent-system__card--rows" aria-labelledby="scent-sandal-title">
                   <div class="scent-system__card-copy">
-                    <p class="scent-system__card-index">3 마 패 · 香</p>
+                    <p class="scent-system__card-index">3 마 패 <span class="text-dot">·</span> 香</p>
                     <div class="scent-system__card-rows">
                       <div class="scent-system__card-group scent-system__card-group--title">
                         <h3 id="scent-sandal-title" aria-label="백단 묵향"><span aria-hidden="true">백<br />단<br />&nbsp;<br />묵<br />향</span></h3>
@@ -216,7 +233,7 @@
               </div>
             </div>
             <div class="scent-system__indicators" role="group" aria-label="마패 단계 선택"><button type="button" aria-label="1마패" aria-pressed="true"></button><button type="button" aria-label="2마패" aria-pressed="false"></button><button type="button" aria-label="3마패" aria-pressed="false"></button></div>
-            <p class="scent-system__note">* 발향 지속 시간 및 체감 잔향은 개인의 체온, 피부 유수분 상태, 분사 위치 및 계절 환경에 따라 차이가 있을 수 있습니다.</p>
+            <p class="scent-system__note">* 발향 지속 시간 및 체감 잔향은 개인의 체온, 피부 유수분 상태, 분사 위치 및 계절 환경에 따라 차이가 있을 수 있습니다</p>
           </div>
         </div>
       </section>
@@ -240,8 +257,8 @@
             <img class="mapea-feature__artwork" src="./메인 이미지/eddf7ca7-abdf-4abb-8795-4db48d79f648 1.png" width="944" height="1000" alt="" aria-hidden="true" loading="lazy" />
             <div class="mapea-feature__copy">
               <p class="mapea-feature__eyebrow">MAPAE 01 · 1마패 대표 시그니처</p>
-              <h2 id="mapea-feature-title">경남 하동의 아침 햇살과 청유자,<br /><strong>01. 유자 청송 (柚子 靑松)</strong></h2>
-              <p class="mapea-feature__description">새벽안개를 머금은 하동 청유자의 산뜻함과 푸른 소나무의 청량함이 어우러져, 일상에 맑고 편안하게 스며드는 향.</p>
+              <h2 id="mapea-feature-title">경남 하동의 아침 햇살과 청유자,<br /><strong>01. 유자 청송 <span class="mapea-feature__hanja">(柚子 靑松)</span></strong></h2>
+              <p class="mapea-feature__description">새벽안개를 머금은 하동 청유자의 산뜻함과 푸른 소나무의 청량함이 어우러져, 일상에 맑고 편안하게 스며드는 향</p>
               <ul class="mapea-feature__tags" aria-label="향의 특징">
                 <li>우디 머스크</li>
                 <li>가벼운</li>
@@ -251,7 +268,7 @@
 
             <div class="mapea-feature__footer">
               <p class="mapea-feature__price"><strong>39,000 KRW</strong><span>20ml · 부향률 15%</span></p>
-              <a class="mapea-feature__button" href="#scent-yuja-title">1마패 향수 살펴보기 <span aria-hidden="true">&gt;</span></a>
+              <a class="mapea-feature__button" href="#scent-yuja-title">1마패 향수 살펴보기</a>
             </div>
           </div>
         </div>
@@ -263,8 +280,8 @@
             <img class="mapea-feature__artwork" src="./메인 이미지/c3676327-abc7-4a64-8388-a005cb346097 1.png" width="879" height="1000" alt="" aria-hidden="true" loading="lazy" />
             <div class="mapea-feature__copy">
               <p class="mapea-feature__eyebrow">MAPAE 02 · 2마패 대표 시그니처</p>
-              <h2 id="mapea-second-title">꽃과 나무의 매혹적인 충돌, <br /><strong>04. 적송 홍화 (赤松 紅花)</strong></h2>
-              <p class="mapea-feature__description">붉은 홍화의 화사함과 천년 적송의 묵직한 깊이가 겹쳐지며, 온화한 살결 위에 은은한 온기와 깊은 잔향을 남기는 향.</p>
+              <h2 id="mapea-second-title">꽃과 나무의 매혹적인 충돌, <br /><strong>04. 적송 홍화 <span class="mapea-feature__hanja">(赤松 紅花)</span></strong></h2>
+              <p class="mapea-feature__description">붉은 홍화의 화사함과 천년 적송의 묵직한 깊이가 겹쳐지며, 온화한 살결 위에 은은한 온기와 깊은 잔향을 남기는 향</p>
               <ul class="mapea-feature__tags" aria-label="향의 특징">
                 <li>스파이시 우디</li>
                 <li>매혹적인</li>
@@ -274,7 +291,7 @@
 
             <div class="mapea-feature__footer">
               <p class="mapea-feature__price"><strong>59,000 KRW</strong><span>50ml · 부향률 18%</span></p>
-              <a class="mapea-feature__button" href="#scent-system-title">2마패 향수 살펴보기 <span aria-hidden="true">&gt;</span></a>
+              <a class="mapea-feature__button" href="#scent-system-title">2마패 향수 살펴보기</a>
             </div>
           </div>
 
@@ -310,8 +327,8 @@
             <img class="mapea-feature__artwork" src="./메인 이미지/17f6dfee-230e-4468-8a6f-21b7388d675e 1.png" alt="" aria-hidden="true" loading="lazy" />
             <div class="mapea-feature__copy">
               <p class="mapea-feature__eyebrow">MAPAE 03 · 3마패 대표 시그니처</p>
-              <h2 id="mapea-third-title">선비의 서재에서 피어난 묵향,<br /><strong>08. 백단 묵향 (白檀 墨香)</strong></h2>
-              <p class="mapea-feature__description">백단의 부드러운 나무 향과 깊은 인센스가 어우러져, 고요하고 묵직한 잔향을 남기는 향.</p>
+              <h2 id="mapea-third-title">선비의 서재에서 피어난 묵향,<br /><strong>08. 백단 묵향 <span class="mapea-feature__hanja">(白檀 墨香)</span></strong></h2>
+              <p class="mapea-feature__description">백단의 부드러운 나무 향과 깊은 인센스가 어우러져, 고요하고 묵직한 잔향을 남기는 향</p>
               <ul class="mapea-feature__tags" aria-label="향의 특징">
                 <li>우디 머스크</li>
                 <li>고요한</li>
@@ -339,7 +356,7 @@
 
             <div class="mapea-feature__footer">
               <p class="mapea-feature__price"><strong>69,000 KRW</strong><span>75ml · 부향률 20%</span></p>
-              <a class="mapea-feature__button" href="#scent-system-title">3마패 향수 살펴보기 <span aria-hidden="true">&gt;</span></a>
+              <a class="mapea-feature__button" href="#scent-system-title">3마패 향수 살펴보기</a>
             </div>
           </div>
         </div>
@@ -369,17 +386,17 @@
           <div class="fragrance-story__trio" aria-label="세 가지 마패 향">
             <article class="fragrance-story__card">
               <span class="fragrance-story__seal" aria-hidden="true">香</span>
-              <h3 aria-label="3마패 · 백단 묵향"><span aria-hidden="true">3<br />마<br />패<br />·<br />백<br />단</span><span aria-hidden="true">묵<br />향</span></h3>
+              <h3 aria-label="3마패 · 백단 묵향"><span aria-hidden="true">3<br />마<br />패<br /><span class="text-dot">·</span><br />백<br />단</span><span aria-hidden="true">묵<br />향</span></h3>
               <span class="fragrance-story__volume">10ml</span>
             </article>
             <article class="fragrance-story__card">
               <span class="fragrance-story__seal" aria-hidden="true">香</span>
-              <h3 aria-label="2마패 · 적송 송화"><span aria-hidden="true">2<br />마<br />패<br />·<br />적<br />송</span><span aria-hidden="true">송<br />화</span></h3>
+              <h3 aria-label="2마패 · 적송 송화"><span aria-hidden="true">2<br />마<br />패<br /><span class="text-dot">·</span><br />적<br />송</span><span aria-hidden="true">송<br />화</span></h3>
               <span class="fragrance-story__volume">10ml</span>
             </article>
             <article class="fragrance-story__card">
               <span class="fragrance-story__seal" aria-hidden="true">香</span>
-              <h3 aria-label="1마패 · 유자 청송"><span aria-hidden="true">1<br />마<br />패<br />·<br />유<br />자</span><span aria-hidden="true">청<br />송</span></h3>
+              <h3 aria-label="1마패 · 유자 청송"><span aria-hidden="true">1<br />마<br />패<br /><span class="text-dot">·</span><br />유<br />자</span><span aria-hidden="true">청<br />송</span></h3>
               <span class="fragrance-story__volume">10ml</span>
             </article>
           </div>
@@ -480,7 +497,7 @@
                 <div class="lifestyle__body">
                   <div class="lifestyle__text">
                     <h3>프라이빗 아틀리에</h3>
-                    <p class="lifestyle__description">16가지 향료를 직접 시향하고, 세 단계 마패의 향을 겹쳐 나에게 어울리는 조합을 완성하는 특별한 조향 경험</p>
+                    <p class="lifestyle__description">16가지 향료를 직접 시향하고, 세 단계 마패의 향을<br />겹쳐 나에게 어울리는 조합을 완성하는 특별한 조향 경험</p>
                   </div>
                   <div class="lifestyle__links"><span>예약하기</span><span>향 취향 진단하기</span></div>
                 </div>
@@ -493,7 +510,7 @@
                 <div class="lifestyle__body">
                   <div class="lifestyle__text">
                     <h3><span class="lifestyle__h-space"> </span><strong>능화창</strong><span class="lifestyle__h-space"> </span><span class="lifestyle__h-light">선물 포장</span></h3>
-                    <p class="lifestyle__description">능화창의 섬세한 문양과 보자기의 단정한 매듭. 향을 건네는 순간에도 한국적인 아름다움과 정성을 담다</p>
+                    <p class="lifestyle__description">능화창의 섬세한 문양과 보자기의 단정한 매듭<br />향을 건네는 순간에도 한국적인 아름다움과 정성을 담다</p>
                   </div>
                   <div class="lifestyle__links"><span>옵션 선택</span></div>
                 </div>
@@ -514,7 +531,7 @@
                 <div class="lifestyle__body">
                   <div class="lifestyle__text">
                     <h3>괄사 기프트 세트</h3>
-                    <p class="lifestyle__description">자개 괄사와 롤온 오일, 전용 파우치를 하나에 담았습니다. 향과 손길로 하루를 정돈하는 일상의 작은 리추얼</p>
+                    <p class="lifestyle__description">자개 괄사와 롤온 오일, 전용 파우치를 하나에 담았습니다<br />향과 손길로 하루를 정돈하는 일상의 작은 리추얼</p>
                   </div>
                   <div class="lifestyle__links"><span>기프트 세트 보러가기</span></div>
                 </div>
@@ -608,6 +625,6 @@
         </div>
       </div>
     </footer>
-    <script src="./script.js?v=20261127e"></script>
+    <script src="./script.js?v=20261207g"></script>
   </body>
 </html>
