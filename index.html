@@ -7,7 +7,7 @@
     <title>MILDO | 밀도</title>
     <link rel="icon" href="./assets/logo-mark.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/hero-background.png" as="image" />
-    <link rel="stylesheet" href="./style.css?v=20261207g" />
+    <link rel="stylesheet" href="./style.css?v=20261207p" />
     <script>
       // 노트북·데스크톱(768px 이상)에서는 1920px 디자인을 화면 폭에 맞춰 통째로 축소해
       // 어떤 화면에서도 1920 화면과 같은 구도로 보이게 한다. 화면이 작으면 글씨도 함께 작아진다.
@@ -66,9 +66,9 @@
       </section>
       </div>
 
-      <section class="story" aria-labelledby="story-title">
+      <section class="story" id="brand-story" aria-labelledby="story-title">
         <div class="story__canvas">
-          <img class="story__brush" src="./assets/section2-brush.png" alt="" aria-hidden="true" />
+          <img class="story__brush" src="./assets/story-scene-brush.png" alt="" aria-hidden="true" />
 
           <div class="story__intro">
             <h2 id="story-title">오직 당신만의 고유한 밀도로</h2>
@@ -83,10 +83,10 @@
 
           <img
             class="story__photo story__photo--top"
-            src="./assets/section2-photo-top.png"
-            width="1122"
-            height="1402"
-            alt="햇빛 속에서 손에 든 밀도 향수"
+            src="./assets/section2-photo-middle.png"
+            width="1086"
+            height="1448"
+            alt="따뜻한 빛이 드는 공간에 향수를 분사하는 손"
           />
 
           <div class="story__detail">
@@ -107,23 +107,6 @@
               <div class="story__detail-line"><p>마패의 상징과 결착 디테일을 현대적으로 재해석해, 전통의 품격을 일상에 담다</p></div>
             </div>
           </div>
-
-          <img
-            class="story__photo story__photo--middle"
-            src="./assets/section2-photo-middle.png"
-            width="1086"
-            height="1448"
-            alt="따뜻한 빛이 드는 공간에 향수를 분사하는 손"
-            loading="lazy"
-          />
-          <img
-            class="story__photo story__photo--bottom"
-            src="./assets/section2-photo-bottom.png"
-            width="1024"
-            height="1536"
-            alt="어두운 배경 속 마패 형태의 향수 장식"
-            loading="lazy"
-          />
         </div>
       </section>
 
@@ -625,6 +608,11 @@
         </div>
       </div>
     </footer>
-    <script src="./script.js?v=20261207g"></script>
+
+    <!-- 맨 위로 버튼 (Figma 메인 › up_btn): 100px 이상 스크롤하면 우측 하단에 나타난다 -->
+    <button class="up-btn" type="button" aria-label="맨 위로 이동" hidden>
+      <img src="./assets/up-arrow.svg" width="34" height="34" alt="" aria-hidden="true" />
+    </button>
+    <script src="./script.js?v=20261207p"></script>
   </body>
 </html>

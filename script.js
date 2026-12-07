@@ -29,84 +29,310 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
 
   const storyCanvas = story.querySelector(".story__canvas");
   const storyDetail = story.querySelector(".story__detail");
-  const storyItems = [...story.querySelectorAll(".story__detail-item")];
+  const storyItems = [...storyDetail.querySelectorAll(".story__detail-item")];
+  const topPhoto = story.querySelector(".story__photo--top");
+  // 장면 사진: Figma `2-1` 기준 (1·4번은 기존 2섹션 사진, 2·3번은 장면 전용 사진)
+  const scenePhotos = [
+    "./assets/section2-photo-top.png",
+    "./assets/story-scene-mildo-ii.png",
+    "./assets/story-scene-pine.jpg",
+    "./assets/section2-photo-bottom.png",
+  ];
+  const track = document.createElement("div");
+  track.className = "story__showcase-track";
+  track.setAttribute("aria-hidden", "true");
+
+  const showcase = document.createElement("div");
+  showcase.className = "story__showcase";
+  track.append(showcase);
+
+  const scenes = storyItems.map((item, index) => {
+    const scene = document.createElement("div");
+    scene.className = "story__scene";
+
+    const media = document.createElement("div");
+    media.className = "story__scene-media";
+    const imageFrame = document.createElement("div");
+    imageFrame.className = "story__scene-frame";
+    const photo = document.createElement("img");
+    photo.src = scenePhotos[index];
+    photo.alt = "";
+    photo.decoding = "async";
+    // 1번 장면: 첫 화면 사진이 그대로 다음 자리로 옮겨 가면서 향수병 사진으로 바뀐다
+    if (index === 0) {
+      const source = document.createElement("img");
+      source.className = "story__scene-source";
+      source.src = topPhoto.currentSrc || topPhoto.src;
+      source.alt = "";
+      source.decoding = "async";
+      photo.classList.add("story__scene-target");
+      imageFrame.append(source);
+    }
+    imageFrame.append(photo);
+    media.append(imageFrame);
+
+    const copy = document.createElement("div");
+    copy.className = "story__scene-copy";
+    copy.append(item.querySelector("h3").cloneNode(true), item.querySelector("p").cloneNode(true));
+    // 1·3번 장면은 Figma처럼 붓 자국 배경을 깐다
+    if (index === 0 || index === 2) {
+      const brush = document.createElement("div");
+      brush.className = "story__scene-brush";
+      const brushImage = document.createElement("img");
+      brushImage.src = "./assets/story-scene-brush.png";
+      brushImage.alt = "";
+      brushImage.decoding = "async";
+      brush.append(brushImage);
+      scene.append(brush);
+    }
+    scene.append(media, copy);
+    showcase.append(scene);
+    return scene;
+  });
+
+  story.append(track);
+
+  const stops = [
+    { enter: 0, imageEnd: 0.115, textStart: 0.087, textEnd: 0.156 },
+    { enter: 0.22, imageEnd: 0.360, textStart: 0.340, textEnd: 0.409 },
+    { enter: 0.47, imageEnd: 0.610, textStart: 0.588, textEnd: 0.660 },
+    { enter: 0.71, imageEnd: 0.835, textStart: 0.811, textEnd: 0.875 },
+  ];
+  const firstMedia = scenes[0].querySelector(".story__scene-media");
   let storyPinStart = 0;
   let storyPinDuration = 0;
-  let storyFrame = 0;
+  let viewportHeight = 0;
+  let entryBounds = [];
+  let activeIndex = -1;
+  let frame = 0;
+  let visualProgress = null;
+  let lastFrameTime = 0;
+  let completion = null;
+  let previousPosition = window.scrollY;
+  let touchDown = false;
+  let pendingStop = null;
+  let lastWheelTime = -Infinity;
+  let absorbMomentum = false;
+  let finishedAt = -Infinity;
 
   storyItems.forEach((item) => item.setAttribute("aria-hidden", "true"));
   story.classList.add("story--pin-ready");
 
-  const updateStoryScroll = () => {
-    storyFrame = 0;
-    const progress = Math.max(0, Math.min(1, (window.scrollY - storyPinStart) / storyPinDuration));
-    const revealStart = storyPinStart - window.innerHeight * 0.12;
-    const activeIndex = window.scrollY < revealStart
-      ? -1
-      : Math.min(storyItems.length - 1, Math.floor(progress * storyItems.length));
-
-    storyItems.forEach((item, index) => {
-      const active = index === activeIndex;
-      const line = item.querySelector(".story__detail-line");
-      const paragraph = line.querySelector("p");
-      const segmentProgress = Math.max(0, Math.min(1, progress * storyItems.length - index));
-      const readingProgress = Math.max(0, Math.min(1, (segmentProgress - 0.18) / 0.64));
-      const overflow = window.innerWidth <= 600 ? Math.max(0, paragraph.scrollWidth - line.clientWidth) : 0;
-
-      paragraph.style.setProperty("--story-line-shift", `${-overflow * readingProgress}px`);
-    });
-
-    if (activeIndex !== storyActiveIndex) morphStoryItem(storyActiveIndex, activeIndex);
+  const ease = (value, start, end) => {
+    const progress = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return progress * progress * (3 - 2 * progress);
   };
 
-  // 레이아웃 변신: 문구가 바뀔 때 이전 문구는 다음 위치로 옮겨 가며 사라지고,
-  // 다음 문구는 이전 위치에서 출발해 제자리로 옮겨 오며 나타난다.
-  let storyActiveIndex = -1;
-  const morphStoryItem = (fromIndex, toIndex) => {
-    storyActiveIndex = toIndex;
-    const from = storyItems[fromIndex];
-    const to = storyItems[toIndex];
-    const offset = (a, b) => ({
-      x: b.offsetLeft - a.offsetLeft,
-      y: b.offsetTop - a.offsetTop,
+  const updateStoryScroll = (time) => {
+    frame = 0;
+    const distance = window.scrollY - storyPinStart;
+    const target = Math.min(1, distance / storyPinDuration);
+    const elapsed = lastFrameTime ? Math.min(50, time - lastFrameTime) : 16.7;
+
+    // 빠른 휠 입력도 한 프레임에 장면 전체를 건너뛰지 않게 한다.
+    if (completion) {
+      visualProgress = completion.visual;
+    } else if (visualProgress === null || target < 0 || visualProgress < 0 ||
+        distance > storyPinDuration + viewportHeight || Math.abs(target - visualProgress) > 0.65) {
+      visualProgress = target;
+    } else {
+      const remaining = target - visualProgress;
+      const step = remaining * (1 - Math.exp(-elapsed / 180));
+      // 한 장면 안에서 휠이나 스와이프가 몰려도 사진이 단번에 열리지 않게 한다.
+      const maxStep = elapsed * 0.00013;
+      visualProgress += Math.abs(remaining) <= 0.25
+        ? Math.max(-maxStep, Math.min(maxStep, step))
+        : step;
+    }
+
+    const moving = !completion && Math.abs(target - visualProgress) > 0.001;
+    if (!moving && !completion) visualProgress = target;
+    const progress = visualProgress;
+    lastFrameTime = moving ? time : 0;
+    const opening = ease(progress, 0, stops[0].imageEnd);
+    const backdrop = Math.max(opening, ease(progress, 0, 0.076));
+
+    story.classList.toggle("story--showcase-started", distance >= 0);
+    story.classList.toggle("story--showcase-covered", backdrop === 1);
+    showcase.style.setProperty("--showcase-visibility", distance < 0 ? "hidden" : "visible");
+    showcase.style.setProperty("--showcase-backdrop", String(backdrop));
+
+    // 첫 사진은 원본 사각형에서 출발해 새 프레임 크기와 위치로 이동한다.
+    firstMedia.style.setProperty("--entry-progress", String(opening));
+  for (const [name, start, end] of entryBounds) {
+      firstMedia.style.setProperty(name, `${start + (end - start) * opening}px`);
+    }
+
+    scenes.forEach((scene, index) => {
+      const stop = stops[index];
+      const next = stops[index + 1];
+      const media = ease(progress, stop.enter, stop.imageEnd);
+      const copy = ease(progress, stop.textStart, stop.textEnd);
+      const exit = next ? ease(progress, next.enter + 0.020, next.imageEnd) : 0;
+      const copyExit = next ? ease(progress, next.enter - 0.015, next.enter + 0.043) : 0;
+      const opacity = index === 0 ? 1 : ease(progress, stop.enter, stop.enter + 0.042);
+
+      scene.style.setProperty("--scene-opacity", String(opacity * (1 - exit)));
+      scene.style.setProperty("--scene-mask", `${(1 - media) * 100}%`);
+      const scale = 1 + (1 - media) * 0.08;
+      scene.style.setProperty("--scene-scale", String(index === 0 || index === 3 ? 1 : scale));
+      scene.style.setProperty("--copy-opacity", String(copy * (1 - copyExit)));
+      scene.style.setProperty("--copy-offset", `${(1 - copy) * 16}px`);
+      if (index === 1) scene.style.setProperty("--spray-exit", `${-exit * 38}%`);
     });
 
-    if (from) {
-      const move = to ? offset(from, to) : { x: 0, y: 0 };
-      from.style.setProperty("--morph-x", `${move.x}px`);
-      from.style.setProperty("--morph-y", `${move.y}px`);
-      from.classList.remove("story__detail-item--active");
-      from.setAttribute("aria-hidden", "true");
+    const nextIndex = distance < -viewportHeight * 0.12
+      ? -1
+      : stops.findLastIndex((stop, index) => index === 0 || progress >= stop.textStart);
+    if (nextIndex !== activeIndex) {
+      storyItems[activeIndex]?.classList.remove("story__detail-item--active");
+      storyItems[activeIndex]?.setAttribute("aria-hidden", "true");
+      storyItems[nextIndex]?.classList.add("story__detail-item--active");
+      storyItems[nextIndex]?.removeAttribute("aria-hidden");
+      activeIndex = nextIndex;
     }
 
-    if (to) {
-      const move = from ? offset(to, from) : { x: 0, y: 24 };
-      to.classList.add("story__detail-item--jump");
-      to.style.setProperty("--morph-x", `${move.x}px`);
-      to.style.setProperty("--morph-y", `${move.y}px`);
-      void to.offsetWidth;
-      to.classList.remove("story__detail-item--jump");
-      to.classList.add("story__detail-item--active");
-      to.setAttribute("aria-hidden", "false");
-    }
+    if (moving) scheduleStoryScroll();
   };
 
   const scheduleStoryScroll = () => {
-    if (!storyFrame) storyFrame = requestAnimationFrame(updateStoryScroll);
+    if (!frame) frame = requestAnimationFrame(updateStoryScroll);
   };
 
+  const cancelCompletion = () => {
+    if (completion) cancelAnimationFrame(completion.frame);
+    completion = null;
+    pendingStop = null;
+    absorbMomentum = false;
+    previousPosition = window.scrollY;
+  };
+
+  const finishScene = (stop) => {
+    const from = window.scrollY;
+    const to = Math.ceil(storyPinStart + stop.textEnd * storyPinDuration);
+    if (to <= from) return;
+    const initialVisual = visualProgress ?? (from - storyPinStart) / storyPinDuration;
+    const startTime = performance.now();
+    completion = { frame: 0, visual: initialVisual };
+    absorbMomentum = true;
+    const advance = (time) => {
+      const fraction = Math.min(1, (time - startTime) / 1120);
+      const amount = ease(fraction, 0, 1);
+      completion.visual = initialVisual + (stop.textEnd - initialVisual) * amount;
+      window.scrollTo({ top: from + (to - from) * amount, behavior: "instant" });
+      previousPosition = window.scrollY;
+      if (fraction === 1) {
+        visualProgress = stop.textEnd;
+        finishedAt = time;
+        completion = null;
+      } else {
+        completion.frame = requestAnimationFrame(advance);
+      }
+      scheduleStoryScroll();
+    };
+    completion.frame = requestAnimationFrame(advance);
+  };
+
+  const onStoryScroll = () => {
+    const current = window.scrollY;
+    const previous = previousPosition;
+    previousPosition = current;
+    scheduleStoryScroll();
+    if (current === previous) return;
+    if (completion) {
+      // 자동 전환 도중 외부 이동이 발생하면 사용자의 새 위치를 우선한다.
+      cancelCompletion();
+      return;
+    }
+    if (current < previous) {
+      pendingStop = null;
+      return;
+    }
+    for (const stop of stops) {
+      const halfway = storyPinStart + (stop.enter + stop.textEnd) * 0.5 * storyPinDuration;
+      const end = storyPinStart + stop.textEnd * storyPinDuration;
+      if (previous < halfway && current >= halfway && current < end) {
+        if (touchDown) pendingStop = stop;
+        else finishScene(stop);
+        break;
+      }
+    }
+  };
+
+  window.addEventListener("wheel", event => {
+    if (event.ctrlKey || !event.deltaY) return;
+    if (window.scrollY < storyPinStart || window.scrollY >= storyPinStart + storyPinDuration) return;
+    const now = performance.now();
+    const continuing = now - lastWheelTime < 160;
+    lastWheelTime = now;
+    if (event.deltaY > 0 && (completion || (absorbMomentum && continuing && now - finishedAt < 160))) {
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
+    if (completion || absorbMomentum) cancelCompletion();
+    if (event.deltaY < 0 || !event.cancelable) return;
+    const current = window.scrollY;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportHeight : 1;
+    for (const stop of stops) {
+      const halfway = storyPinStart + (stop.enter + stop.textEnd) * 0.5 * storyPinDuration;
+      const end = storyPinStart + stop.textEnd * storyPinDuration;
+      if (current < halfway && current + event.deltaY * unit >= end) {
+        event.preventDefault();
+        window.scrollTo({ top: Math.ceil(halfway), behavior: "instant" });
+        finishScene(stop);
+        break;
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener("touchstart", () => {
+    cancelCompletion();
+    touchDown = true;
+  }, { passive: true });
+  window.addEventListener("touchend", () => {
+    touchDown = false;
+    if (pendingStop) finishScene(pendingStop);
+    pendingStop = null;
+  }, { passive: true });
+  window.addEventListener("touchcancel", () => {
+    touchDown = false;
+    pendingStop = null;
+  }, { passive: true });
+  window.addEventListener("pointerdown", cancelCompletion, { passive: true });
+  window.addEventListener("keydown", cancelCompletion);
+  window.addEventListener("hashchange", cancelCompletion);
+
   const refreshStoryPin = () => {
-    storyPinDuration = Math.max(1800, window.innerHeight * 1.1 * storyItems.length);
+    cancelCompletion();
+    visualProgress = null;
+    lastFrameTime = 0;
+    viewportHeight = window.innerHeight;
+    // 데스크톱 zoom 배율: 스크롤·화면 높이는 실제 픽셀, CSS 값과 offset*은 디자인 픽셀
     const zoom = pageZoom();
-    const detailCenter = storyDetail.offsetTop + storyItems[0].offsetHeight / 2;
-    const pinTop = window.innerHeight / zoom * 0.43 - detailCenter;
+    const designViewport = viewportHeight / zoom;
+    storyPinDuration = Math.max(1850, viewportHeight * 4.2);
+    showcase.style.setProperty("--showcase-height", `${designViewport}px`);
+    // 첫 화면을 조금 더 내린 뒤(섹션 아래쪽이 화면 아래에 닿을 때) 고정하고 장면을 시작한다.
+    // 이때 위로 일부 올라간 첫 화면 사진 자리에서 1번 장면 사진이 화면 안 제자리로 내려온다.
+    const pinTop = Math.min(0, designViewport - storyCanvas.offsetHeight);
+    const stageStart = -pinTop;
+
     story.style.setProperty("--story-pin-top", `${pinTop}px`);
-    story.style.height = `${storyCanvas.offsetHeight + storyPinDuration / zoom}px`;
-    storyPinStart = story.getBoundingClientRect().top + window.scrollY - pinTop * zoom;
+    track.style.setProperty("--showcase-start", `${stageStart}px`);
+    story.style.height = `${stageStart + storyPinDuration / zoom + designViewport}px`;
+    storyPinStart = story.getBoundingClientRect().top + window.scrollY + stageStart * zoom;
+
+    const sourceLeft = storyCanvas.offsetLeft + topPhoto.offsetLeft - showcase.offsetLeft;
+    entryBounds = [
+      ["--entry-x", sourceLeft - firstMedia.offsetLeft, 0],
+      ["--entry-y", topPhoto.offsetTop + pinTop - firstMedia.offsetTop, 0],
+      ["--entry-width", topPhoto.offsetWidth, firstMedia.offsetWidth],
+      ["--entry-height", topPhoto.offsetHeight, firstMedia.offsetHeight],
+    ];
     scheduleStoryScroll();
   };
 
-  window.addEventListener("scroll", scheduleStoryScroll, { passive: true });
+  window.addEventListener("scroll", onStoryScroll, { passive: true });
   window.addEventListener("resize", refreshStoryPin);
   document.fonts.ready.then(refreshStoryPin);
   refreshStoryPin();
@@ -504,4 +730,25 @@ if (canAnimate) {
   window.addEventListener("scroll", scheduleScrollMotion, { passive: true });
   window.addEventListener("resize", scheduleScrollMotion);
   updateScrollMotion();
+}
+
+// 맨 위로 버튼: 100px 이상 내려가면 우측 하단에 나타나고, 누르면 맨 위로 이동한다
+const upButton = document.querySelector(".up-btn");
+
+if (upButton) {
+  upButton.hidden = false;
+  let upFrame = 0;
+  const updateUpButton = () => {
+    upFrame = 0;
+    upButton.classList.toggle("up-btn--visible", window.scrollY > 100);
+  };
+  window.addEventListener("scroll", () => {
+    if (!upFrame) upFrame = requestAnimationFrame(updateUpButton);
+  }, { passive: true });
+  updateUpButton();
+
+  upButton.addEventListener("click", () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
 }

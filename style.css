@@ -237,8 +237,9 @@ body { margin: 0; background: #080a09; }
 .story__canvas {
   position: relative;
   width: min(100%, 1920px);
-  aspect-ratio: 1920 / 2272;
+  aspect-ratio: 1920 / 1414;
   margin: 0 auto;
+  overflow: clip;
   isolation: isolate;
   background: #1e2229;
 }
@@ -287,15 +288,19 @@ body { margin: 0; background: #080a09; }
   }
 }
 
+/* 붓 자국 배경 (Figma `메인` › Frame 243: 2486×1864, -167.56° 회전 + 상하 반전, 곱하기 45%) */
 .story__brush {
   position: absolute;
   z-index: -1;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: auto;
+  top: 74.4074%;
+  left: 49.9809%;
+  width: 129.4769%;
+  height: 131.8576%;
+  max-width: none;
+  object-fit: cover;
   mix-blend-mode: multiply;
   opacity: .45;
+  transform: translate(-50%, -50%) rotate(-167.56deg) scaleY(-1);
   pointer-events: none;
 }
 
@@ -303,20 +308,20 @@ body { margin: 0; background: #080a09; }
 .story__detail { position: absolute; left: 7.2917%; }
 
 .story__intro {
-  top: 10.8715%;
+  top: 17.4682%;
   width: 32.1875%;
 }
 
 .story__intro h2 {
   margin: 0;
-  font: 700 clamp(24px, calc(2.2917 * var(--vw)), 44px) / 1.36364 "Nanum Myeongjo", serif;
+  font: 700 clamp(24px, calc(2.2917 * var(--vw)), 44px) / 1.36364 "Bookk Myungjo", serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
 
 .story__intro p {
   margin: 121px 0 0;
-  font: 500 clamp(12px, calc(.9375 * var(--vw)), 18px) / 1.8 "Pretendard", Arial, sans-serif;
+  font: 400 clamp(12px, calc(.9375 * var(--vw)), 18px) / 1.8 "Pretendard", Arial, sans-serif;
 }
 
 .story__photo {
@@ -336,8 +341,6 @@ body { margin: 0; background: #080a09; }
   transform: translateY(0);
 }
 
-.story--reveal-ready .story__photo--middle.story__photo--visible { transition-delay: 180ms; }
-.story--reveal-ready .story__photo--bottom.story__photo--visible { transition-delay: 360ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .story--reveal-ready .story__photo {
@@ -347,25 +350,13 @@ body { margin: 0; background: #080a09; }
   }
 }
 
+/* 첫 화면 사진 (Figma Frame 243 › Frame 259: x1032 y61 748×872, 1920×1414 기준) */
 .story__photo--top {
-  top: 2.6849%;
+  top: 4.314%;
   left: 53.75%;
   width: 38.9583%;
-  height: 38.3803%;
-}
-
-.story__photo--middle {
-  top: 42.3856%;
-  left: 71.875%;
-  width: 20.8333%;
-  height: 23.3275%;
-}
-
-.story__photo--bottom {
-  top: 60.3433%;
-  left: 43.125%;
-  width: 27.1875%;
-  height: 32.8345%;
+  height: 61.669%;
+  object-position: 47% 23%;
 }
 
 .story__detail {
@@ -487,7 +478,8 @@ body { margin: 0; background: #080a09; }
 
 .process__intro h2 {
   margin: 0;
-  font: 400 clamp(24px, calc(2.2917 * var(--vw)), 44px) / 55px "Nanum Myeongjo", serif;
+  color: #222b20;
+  font: 400 clamp(24px, calc(2.2917 * var(--vw)), 44px) / 55px "Bookk Myungjo", serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
@@ -1056,11 +1048,10 @@ body { margin: 0; background: #080a09; }
     padding: 84px 24px 96px;
   }
   .story__brush {
-    top: 0;
-    left: 0;
-    width: 100%;
+    top: 50%;
+    left: 50%;
+    width: 240%;
     height: 100%;
-    object-fit: cover;
   }
   .story__intro,
   .story__detail,
@@ -1077,8 +1068,6 @@ body { margin: 0; background: #080a09; }
   .story__detail { margin: 12px 0 0; }
   .story__detail h3 { font-size: 20px; }
   .story__detail p { font-size: 14px; line-height: 1.5; }
-  .story__photo--middle { align-self: flex-end; width: 65%; aspect-ratio: 400 / 530; }
-  .story__photo--bottom { align-self: flex-start; width: 78%; aspect-ratio: 522 / 746; }
 
   .process__canvas {
     display: flex;
@@ -2506,4 +2495,328 @@ body { margin: 0; background: #080a09; }
   .scent-system__cards,
   .scent-system__sliver,
   .scent-system__tier { transition: none; }
+}
+
+/* ==========================================================================
+   2섹션(오직 당신만의 고유한 밀도로) 장면 연출 — main_피드백/index3.html 기준
+   문구 4개가 각각 사진과 함께 전체 화면 장면으로 바뀌어 나타난다(script.js가 장면 요소를 만든다).
+   기존 2섹션 규칙을 덮어써야 하므로 파일 끝에 둔다.
+   ========================================================================== */
+.story--pin-ready .story__detail-item {
+  opacity: 0;
+  filter: none;
+  transform: none;
+  transition: none;
+}
+
+.story--pin-ready .story__detail-item--active { opacity: 1; }
+
+.story__detail h3,
+.story--pin-ready .story__detail p {
+  width: auto;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transform: none;
+}
+
+.story--pin-ready .story__detail-line { overflow: visible; }
+
+.story { position: relative; }
+
+.story__showcase-track {
+  position: absolute;
+  z-index: 2;
+  inset: var(--showcase-start) 0 0;
+  pointer-events: none;
+}
+
+.story__showcase {
+  position: sticky;
+  top: 0;
+  width: min(100%, 1920px);
+  height: var(--showcase-height);
+  margin-inline: auto;
+  overflow: hidden;
+  isolation: isolate;
+  visibility: var(--showcase-visibility, hidden);
+}
+
+.story__showcase::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #1e2229;
+  opacity: var(--showcase-backdrop, 0);
+}
+
+/* 장면이 시작되면 첫 화면 사진은 1번 장면 사진틀이 이어받아 옮겨 가므로 원래 자리에서는 숨긴다 */
+.story--showcase-started .story__photo.story__photo--top,
+.story--showcase-covered.story--reveal-ready .story__canvas {
+  opacity: 0;
+  transition: none;
+}
+
+/* Figma 첫 화면에는 문구 4개가 없다: 장면 연출이 켜지면 화면에서 숨기고 읽기 도구용으로만 남긴다 */
+.story--pin-ready .story__detail {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.story__scene {
+  position: absolute;
+  inset: 0;
+  opacity: var(--scene-opacity, 0);
+  --portrait-origin: 50% 48%;
+  --wipe: inset(0 0 0 var(--scene-mask, 100%));
+}
+
+.story__scene-media {
+  position: absolute;
+  overflow: hidden;
+  clip-path: var(--wipe);
+}
+
+.story__scene-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.story__scene-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--portrait-origin);
+  transform: scale(calc(var(--base-scale, 1) * var(--scene-scale, 1)));
+  transform-origin: var(--scale-origin, 50% 50%);
+}
+
+.story__scene:nth-child(1) .story__scene-media {
+  overflow: visible;
+  clip-path: none;
+}
+
+.story__scene:nth-child(1) .story__scene-frame {
+  inset: var(--entry-y, 0px) auto auto var(--entry-x, 0px);
+  width: var(--entry-width, 100%);
+  height: var(--entry-height, 100%);
+}
+
+/* 1번 장면: 첫 화면 사진(아래)이 다음 자리로 옮겨 가는 동안 향수병 사진(위)이 서서히 겹쳐 나타나며 바뀐다 */
+.story__scene:nth-child(1) .story__scene-frame img {
+  position: absolute;
+  inset: 0;
+}
+
+.story__scene:nth-child(1) .story__scene-source { object-position: 47% 23%; }
+
+.story__scene:nth-child(1) .story__scene-target {
+  opacity: clamp(0, calc((var(--entry-progress, 1) - .2) / .6), 1);
+}
+
+.story__scene:nth-child(2) .story__scene-media {
+  transform: translateX(var(--spray-exit, 0px));
+}
+
+.story__scene-copy {
+  position: absolute;
+  z-index: 1;
+  opacity: var(--copy-opacity, 0);
+  transform: translateY(var(--copy-offset, 32px));
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 글자: Figma `2-1` (제목 SemiBold 24px, 설명 Regular 18px, 줄 간격 1.4, 간격 10px) */
+.story__scene-copy h3 {
+  margin: 0 0 10px;
+  font: 600 clamp(16px, calc(1.25 * var(--vw)), 24px) / 1.4 "Pretendard", Arial, sans-serif;
+  letter-spacing: .04em;
+}
+
+.story__scene-copy p {
+  margin: 0;
+  font: 400 clamp(12px, calc(.9375 * var(--vw)), 18px) / 1.4 "Pretendard", Arial, sans-serif;
+  letter-spacing: -.02em;
+}
+
+@media (min-width: 768px) {
+  .story__scene:nth-child(n+3) h3 { letter-spacing: 0; }
+}
+
+@media (max-width: 767px) {
+  .story__scene-copy h3 { font-size: 20px; }
+  .story__scene-copy p { font-size: 14px; line-height: 1.5; }
+}
+
+/* 장면 배치: Figma `메인` › `2-1` (1920×1080 장면 4개). %는 화면(1920×1080) 대비 비율.
+   배경은 기존처럼 화면 전체를 채우는 #1e2229, 2번 장면만 사진이 화면 전체를 덮는다.
+   --base-scale·object-position은 Figma 안에서 사진이 잘린 위치를 맞춘 값 */
+.story__scene:nth-child(1) .story__scene-media { inset: 12.1296% 6.9792% 12.2222% 54.0625%; }
+.story__scene:nth-child(1) img { --base-scale: calc(1 + .0909 * var(--entry-progress, 1)); }
+.story__scene:nth-child(1) .story__scene-copy { inset: 46.9444% auto auto 10.6771%; }
+
+.story__scene:nth-child(2) {
+  --wipe: inset(0 0 var(--scene-mask, 100%) 0);
+}
+
+.story__scene:nth-child(2) .story__scene-media { inset: 0; }
+.story__scene:nth-child(2) img { --base-scale: 1.338; --scale-origin: 0% 50%; }
+.story__scene:nth-child(2) .story__scene-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+}
+
+.story__scene:nth-child(2) .story__scene-copy { inset: 44.2593% auto auto 18.5417%; }
+
+.story__scene:nth-child(3) {
+  --wipe: inset(0 var(--scene-mask, 100%) 0 0);
+  --portrait-origin: 50% 63.7%;
+}
+
+/* 붓 자국 배경 (Figma 1·3번 장면): 배경색 위에 붓 이미지를 곱하기(multiply)·45%로 겹친다.
+   이미지 크기·회전은 Figma 값(2055×1541, -174.45° 회전 + 상하 반전) */
+.story__scene-brush {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1e2229;
+}
+
+.story__scene-brush img {
+  position: absolute;
+  top: var(--brush-y, 49.954%);
+  left: 53.769%;
+  width: 107.0405%;
+  height: 142.7206%;
+  max-width: none;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  opacity: .45;
+  transform: translate(-50%, -50%) rotate(-174.45deg) scaleY(-1);
+  pointer-events: none;
+}
+
+/* 1번 장면 붓 배경은 어두운 배경이 깔리는 속도에 맞춰 함께 나타난다 */
+.story__scene:nth-child(1) .story__scene-brush { opacity: var(--showcase-backdrop, 0); }
+
+/* 3번 장면 붓 배경은 사진처럼 오른쪽으로 와이프되며 덮는다 */
+.story__scene:nth-child(3) .story__scene-brush {
+  --brush-y: 56.25%;
+  background: #1e2128;
+  clip-path: inset(0 0 0 var(--scene-mask, 100%));
+}
+
+/* 4번 장면 배경색 (Figma #040303): 사진과 같은 방향(아래→위)으로 덮는다 */
+.story__scene:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #040303;
+  clip-path: inset(var(--scene-mask, 100%) 0 0 0);
+}
+.story__scene:nth-child(3) .story__scene-media { inset: 18.4259% 40.4688% 18.5185% 6.1979%; }
+.story__scene:nth-child(3) .story__scene-copy { inset: 58.7963% auto auto 62.1354%; }
+
+.story__scene:nth-child(4) {
+  --wipe: inset(var(--scene-mask, 100%) 0 0 0);
+  --portrait-origin: 50% 65.8%;
+}
+
+.story__scene:nth-child(4) .story__scene-media { inset: 10.1852% 36.4063% 20.7407%; }
+
+.story__scene:nth-child(4) .story__scene-copy {
+  inset: 83.5185% 0 auto;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .story__scene-copy p { white-space: nowrap; }
+}
+
+@media (max-width: 767px) {
+  .story__scene-copy p { max-width: 29em; }
+
+  .story__scene:nth-child(1) .story__scene-media { inset: 5% 5% 39% 22%; }
+  .story__scene:nth-child(1) img { --base-scale: 1; }
+  .story__scene:nth-child(1) .story__scene-copy { inset: auto 7% 11%; }
+
+  .story__scene:nth-child(2) img { --base-scale: 1; --portrait-origin: 62% 50%; }
+  .story__scene:nth-child(2) .story__scene-copy { inset: auto 7% 12% 7%; }
+
+  .story__scene:nth-child(3) .story__scene-media { inset: 33% 7% 22% 7%; }
+  .story__scene:nth-child(3) .story__scene-copy { inset: auto 7% 9%; text-align: right; }
+  .story__scene:nth-child(3) .story__scene-copy p { margin-left: auto; }
+
+  .story__scene:nth-child(4) .story__scene-media { inset: 5% 5% 27%; }
+  .story__scene:nth-child(4) .story__scene-copy { inset: auto 8% 7%; }
+  .story__scene:nth-child(4) .story__scene-copy p { margin-inline: auto; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .story__scene:nth-child(4) .story__scene-media { bottom: 29%; }
+  .story__scene:nth-child(4) .story__scene-copy { bottom: 4%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story__showcase-track { display: none; }
+}
+
+/* ==========================================================================
+   맨 위로 버튼 (Figma `메인` › up_btn: 66×66, 흰 배경, #d6d6d6 테두리, 화살표 34px)
+   ========================================================================== */
+.up-btn {
+  position: fixed;
+  z-index: 90;
+  right: 40px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  padding: 3px;
+  border: 1px solid #d6d6d6;
+  border-radius: 100px;
+  background: #fff;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 300ms ease, transform 300ms ease, visibility 0s linear 300ms, border-color 200ms ease;
+}
+
+.up-btn[hidden] { display: none; }
+
+.up-btn--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 300ms ease, transform 300ms ease, visibility 0s, border-color 200ms ease;
+}
+
+.up-btn:hover { border-color: #222b20; }
+
+.up-btn:focus-visible {
+  outline: 2px solid #222b20;
+  outline-offset: 3px;
+}
+
+.up-btn img { display: block; }
+
+@media (max-width: 767px) {
+  .up-btn { right: 20px; bottom: 20px; width: 52px; height: 52px; }
+  .up-btn img { width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .up-btn { transform: none; transition: none; }
 }
