@@ -30,10 +30,11 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
   const storyCanvas = story.querySelector(".story__canvas");
   const storyDetail = story.querySelector(".story__detail");
   const storyItems = [...storyDetail.querySelectorAll(".story__detail-item")];
-  const topPhoto = story.querySelector(".story__photo--top");
-  // 장면 사진: Figma `2-1` 기준 (1·4번은 기존 2섹션 사진, 2·3번은 장면 전용 사진)
+  // 첫 구간 아래쪽 향수병 사진이 1번 장면 사진 자리로 그대로 옮겨 간다
+  const entryPhoto = story.querySelector(".story__photo--bottom");
+  // 장면 사진: Figma `2-1` 기준 (1번은 첫 구간 아래 향수병 사진, 4번은 기존 2섹션 사진, 2·3번은 장면 전용 사진)
   const scenePhotos = [
-    "./assets/section2-photo-top.png",
+    "./assets/story-photo-bottle.png",
     "./assets/story-scene-mildo-ii.png",
     "./assets/story-scene-pine.jpg",
     "./assets/section2-photo-bottom.png",
@@ -58,16 +59,6 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
     photo.src = scenePhotos[index];
     photo.alt = "";
     photo.decoding = "async";
-    // 1번 장면: 첫 화면 사진이 그대로 다음 자리로 옮겨 가면서 향수병 사진으로 바뀐다
-    if (index === 0) {
-      const source = document.createElement("img");
-      source.className = "story__scene-source";
-      source.src = topPhoto.currentSrc || topPhoto.src;
-      source.alt = "";
-      source.decoding = "async";
-      photo.classList.add("story__scene-target");
-      imageFrame.append(source);
-    }
     imageFrame.append(photo);
     media.append(imageFrame);
 
@@ -114,6 +105,14 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
   let lastWheelTime = -Infinity;
   let absorbMomentum = false;
   let finishedAt = -Infinity;
+  let showcaseStarted = false;
+  let showcaseCovered = false;
+
+  // 숨겼던 요소를 전환 효과 없이 바로 다시 보이게 한다(다음 두 프레임 뒤에 원래 전환 효과로 되돌림).
+  const showInstantly = (element) => {
+    element.style.transition = "none";
+    requestAnimationFrame(() => requestAnimationFrame(() => { element.style.transition = ""; }));
+  };
 
   storyItems.forEach((item) => item.setAttribute("aria-hidden", "true"));
   story.classList.add("story--pin-ready");
@@ -126,23 +125,22 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
   const updateStoryScroll = (time) => {
     frame = 0;
     const distance = window.scrollY - storyPinStart;
-    const target = Math.min(1, distance / storyPinDuration);
+    // 고정 구간 위로 벗어나도 장면은 0까지 부드럽게 되감긴다(바로 0으로 튀지 않게).
+    const target = Math.max(0, Math.min(1, distance / storyPinDuration));
     const elapsed = lastFrameTime ? Math.min(50, time - lastFrameTime) : 16.7;
 
-    // 빠른 휠 입력도 한 프레임에 장면 전체를 건너뛰지 않게 한다.
     if (completion) {
       visualProgress = completion.visual;
-    } else if (visualProgress === null || target < 0 || visualProgress < 0 ||
+    } else if (visualProgress === null ||
         distance > storyPinDuration + viewportHeight || Math.abs(target - visualProgress) > 0.65) {
       visualProgress = target;
     } else {
       const remaining = target - visualProgress;
       const step = remaining * (1 - Math.exp(-elapsed / 180));
-      // 한 장면 안에서 휠이나 스와이프가 몰려도 사진이 단번에 열리지 않게 한다.
+      // 내려갈 때만: 한 장면 안에서 휠이나 스와이프가 몰려도 사진이 단번에 열리지 않게 속도를 제한한다.
+      // 올라갈 때는 제한하지 않아 화면이 스크롤을 늦지 않게 따라온다.
       const maxStep = elapsed * 0.00013;
-      visualProgress += Math.abs(remaining) <= 0.25
-        ? Math.max(-maxStep, Math.min(maxStep, step))
-        : step;
+      visualProgress += remaining > 0 && remaining <= 0.25 ? Math.min(maxStep, step) : step;
     }
 
     const moving = !completion && Math.abs(target - visualProgress) > 0.001;
@@ -152,9 +150,17 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
     const opening = ease(progress, 0, stops[0].imageEnd);
     const backdrop = Math.max(opening, ease(progress, 0, 0.076));
 
-    story.classList.toggle("story--showcase-started", distance >= 0);
-    story.classList.toggle("story--showcase-covered", backdrop === 1);
-    showcase.style.setProperty("--showcase-visibility", distance < 0 ? "hidden" : "visible");
+    // 장면이 완전히 처음 상태(사진이 원래 자리)로 돌아온 뒤에만 장면을 끄고 원래 사진을 보여 준다.
+    const started = distance >= 0 || progress > 0;
+    const covered = backdrop === 1;
+    // 되돌아올 때는 원래 사진·첫 구간을 페이드 없이 바로 보여 줘야 장면과 이어진다.
+    if (started !== showcaseStarted && !started) showInstantly(entryPhoto);
+    if (covered !== showcaseCovered && !covered) showInstantly(storyCanvas);
+    showcaseStarted = started;
+    showcaseCovered = covered;
+    story.classList.toggle("story--showcase-started", started);
+    story.classList.toggle("story--showcase-covered", covered);
+    showcase.style.setProperty("--showcase-visibility", started ? "visible" : "hidden");
     showcase.style.setProperty("--showcase-backdrop", String(backdrop));
 
     // 첫 사진은 원본 사각형에서 출발해 새 프레임 크기와 위치로 이동한다.
@@ -322,12 +328,12 @@ if (story && "IntersectionObserver" in window && !window.matchMedia("(prefers-re
     story.style.height = `${stageStart + storyPinDuration / zoom + designViewport}px`;
     storyPinStart = story.getBoundingClientRect().top + window.scrollY + stageStart * zoom;
 
-    const sourceLeft = storyCanvas.offsetLeft + topPhoto.offsetLeft - showcase.offsetLeft;
+    const sourceLeft = storyCanvas.offsetLeft + entryPhoto.offsetLeft - showcase.offsetLeft;
     entryBounds = [
       ["--entry-x", sourceLeft - firstMedia.offsetLeft, 0],
-      ["--entry-y", topPhoto.offsetTop + pinTop - firstMedia.offsetTop, 0],
-      ["--entry-width", topPhoto.offsetWidth, firstMedia.offsetWidth],
-      ["--entry-height", topPhoto.offsetHeight, firstMedia.offsetHeight],
+      ["--entry-y", entryPhoto.offsetTop + pinTop - firstMedia.offsetTop, 0],
+      ["--entry-width", entryPhoto.offsetWidth, firstMedia.offsetWidth],
+      ["--entry-height", entryPhoto.offsetHeight, firstMedia.offsetHeight],
     ];
     scheduleStoryScroll();
   };

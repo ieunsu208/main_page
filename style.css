@@ -237,7 +237,7 @@ body { margin: 0; background: #080a09; }
 .story__canvas {
   position: relative;
   width: min(100%, 1920px);
-  aspect-ratio: 1920 / 1414;
+  aspect-ratio: 1920 / 1553;
   margin: 0 auto;
   overflow: clip;
   isolation: isolate;
@@ -292,10 +292,10 @@ body { margin: 0; background: #080a09; }
 .story__brush {
   position: absolute;
   z-index: -1;
-  top: 74.4074%;
+  top: 67.7476%;
   left: 49.9809%;
   width: 129.4769%;
-  height: 131.8576%;
+  height: 120.0558%;
   max-width: none;
   object-fit: cover;
   mix-blend-mode: multiply;
@@ -308,7 +308,7 @@ body { margin: 0; background: #080a09; }
 .story__detail { position: absolute; left: 7.2917%; }
 
 .story__intro {
-  top: 17.4682%;
+  top: 15.9047%;
   width: 32.1875%;
 }
 
@@ -350,13 +350,33 @@ body { margin: 0; background: #080a09; }
   }
 }
 
-/* 첫 화면 사진 (Figma Frame 243 › Frame 259: x1032 y61 748×872, 1920×1414 기준) */
+/* 첫 화면 사진 (Figma Frame 243 › Frame 259: x1032 y61 748×872, 1920×1553 기준) */
 .story__photo--top {
-  top: 4.314%;
+  top: 3.9279%;
   left: 53.75%;
   width: 38.9583%;
-  height: 61.669%;
+  height: 56.1494%;
   object-position: 50% 50%;
+}
+
+/* 아래 향수병 사진 (Figma Frame 243 › Frame 1430106311: x1357 y986 423×463,
+   안쪽 이미지 483×604가 x-39 y-56으로 잘려 보임) */
+.story__photo--bottom {
+  top: 63.49%;
+  left: 70.6771%;
+  width: 22.0313%;
+  height: 29.8133%;
+  overflow: hidden;
+}
+
+.story__photo--bottom img {
+  position: absolute;
+  top: -12.095%;
+  left: -9.2199%;
+  width: 114.1844%;
+  height: 130.4536%;
+  max-width: none;
+  object-fit: cover;
 }
 
 .story__detail {
@@ -1065,6 +1085,7 @@ body { margin: 0; background: #080a09; }
   .story__intro h2 { font-size: clamp(23px, calc(4 * var(--vw)), 32px); white-space: normal; }
   .story__intro p { margin-top: 32px; font-size: 14px; }
   .story__photo--top { aspect-ratio: 748 / 872; }
+  .story__photo--bottom { align-self: flex-end; width: 60%; aspect-ratio: 423 / 463; }
   .story__detail { margin: 12px 0 0; }
   .story__detail h3 { font-size: 20px; }
   .story__detail p { font-size: 14px; line-height: 1.5; }
@@ -2550,8 +2571,9 @@ body { margin: 0; background: #080a09; }
   opacity: var(--showcase-backdrop, 0);
 }
 
-/* 장면이 시작되면 첫 화면 사진은 1번 장면 사진틀이 이어받아 옮겨 가므로 원래 자리에서는 숨긴다 */
-.story--showcase-started .story__photo.story__photo--top,
+/* 장면이 시작되면 첫 구간 아래 향수병 사진은 1번 장면 사진틀이 이어받아 옮겨 가므로 원래 자리에서는 숨긴다
+   (위 분사 사진은 그대로 두고, 장면 배경이 덮이면서 함께 사라진다) */
+.story--showcase-started .story__photo.story__photo--bottom,
 .story--showcase-covered.story--reveal-ready .story__canvas {
   opacity: 0;
   transition: none;
@@ -2608,16 +2630,18 @@ body { margin: 0; background: #080a09; }
   height: var(--entry-height, 100%);
 }
 
-/* 1번 장면: 첫 화면 사진(아래)이 다음 자리로 옮겨 가는 동안 향수병 사진(위)이 서서히 겹쳐 나타나며 바뀐다 */
+/* 1번 장면: 첫 구간 아래 향수병 사진이 그대로 다음 자리로 커지며 옮겨 간다.
+   사진이 잘린 위치도 아래 사진틀(423×463, 이미지 483×604 at -39,-56)에서
+   1번 장면 사진틀(748×817, 이미지 816×1020 at -34,-101)로 함께 바뀐다 */
 .story__scene:nth-child(1) .story__scene-frame img {
+  --p: var(--entry-progress, 1);
   position: absolute;
-  inset: 0;
-}
-
-.story__scene:nth-child(1) .story__scene-source { object-position: 47% 23%; }
-
-.story__scene:nth-child(1) .story__scene-target {
-  opacity: clamp(0, calc((var(--entry-progress, 1) - .2) / .6), 1);
+  top: calc(-12.095% - .267% * var(--p));
+  left: calc(-9.2199% + 4.6744% * var(--p));
+  width: calc(114.1844% - 5.0935% * var(--p));
+  height: calc(130.4536% - 5.6066% * var(--p));
+  max-width: none;
+  transform: none;
 }
 
 .story__scene:nth-child(2) .story__scene-media {
@@ -2659,7 +2683,6 @@ body { margin: 0; background: #080a09; }
    배경은 기존처럼 화면 전체를 채우는 #1e2229, 2번 장면만 사진이 화면 전체를 덮는다.
    --base-scale·object-position은 Figma 안에서 사진이 잘린 위치를 맞춘 값 */
 .story__scene:nth-child(1) .story__scene-media { inset: 12.1296% 6.9792% 12.2222% 54.0625%; }
-.story__scene:nth-child(1) img { --base-scale: calc(1 + .0909 * var(--entry-progress, 1)); }
 .story__scene:nth-child(1) .story__scene-copy { inset: 46.9444% auto auto 10.6771%; }
 
 .story__scene:nth-child(2) {
